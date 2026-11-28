@@ -1,3 +1,7 @@
+## 1.0.25-beta2 - Beta2 di test
+
+Include fix `CONF_RESERVE_KM` import in config_flow + `CONF_NOTIFY_READY_TIME`/`DEFAULT_NOTIFY_READY_TIME`, `notify_ready_time`, pannello `?`, `install_odo=0`/birth.
+
 ## 1.0.25-beta - Beta di test (1.0.24 + fix)
 
 Beta per test prima di final. Include fix fatal `CONF_NOTIFY_READY_TIME`/`DEFAULT_NOTIFY_READY_TIME`, campo orario auto pronta, `notify_ready_time`, pannello `?`, unit? formattazione, `install_odo=0`/birth risparmi hardening.
