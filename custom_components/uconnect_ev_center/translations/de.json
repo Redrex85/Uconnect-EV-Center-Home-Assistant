@@ -89,7 +89,7 @@
               "charging_entity": "Lade-Binärsensor/Sensor",
               "plug_entity": "Steckerstatus (optional)",
               "location_entity": "Auto-GPS-Tracker (optional)",
-              "install_odo": "Kilometerstand bei Einrichtung — 0 = ab Installation, 1 = ab Fahrzeugbeginn (bei Gebrauchtwagen: km beim Kauf)",
+              "install_odo": "Kilometerstand bei Aktivierung ? 0 = ab Fahrzeugbeginn (alle km), 1 = ab Installationstag, ?100 = Kilometerstand zu diesem Datum",
               "powertrain": "Typ (BEV / PHEV)"
             }
           },
@@ -372,7 +372,7 @@
               "charging_entity": "Lade-Binärsensor/Sensor",
               "plug_entity": "Steckerstatus (optional)",
               "location_entity": "Auto-GPS-Tracker (optional)",
-              "install_odo": "Kilometerstand bei Einrichtung — 0 = ab Installation, 1 = ab Fahrzeugbeginn (bei Gebrauchtwagen: km beim Kauf)",
+              "install_odo": "Kilometerstand bei Aktivierung ? 0 = ab Fahrzeugbeginn (alle km), 1 = ab Installationstag, ?100 = Kilometerstand zu diesem Datum",
               "powertrain": "Typ (BEV / PHEV)"
             }
           },

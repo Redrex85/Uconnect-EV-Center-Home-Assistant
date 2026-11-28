@@ -48,6 +48,7 @@ from .const import (
     CONF_NAME,
     CONF_NOTIFY_DAYS,
     CONF_NOTIFY_SERVICE,
+    CONF_NOTIFY_READY_TIME,
     CONF_RESERVE_KM,
     CONF_ODOMETER,
     CONF_NOTIFY_CHARGE_START,
@@ -146,6 +147,7 @@ DEFAULT_WB_START_W,
     DEFAULT_TAGLIANDO_INTERVALLO,
     DEFAULT_ASSICURAZIONE_COSTO,
     DEFAULT_NOTIFY_DAYS,
+    DEFAULT_NOTIFY_READY_TIME,
     DEFAULT_RESERVE_KM,
     DOMAIN,
     MANUFACTURER,
@@ -1336,18 +1338,24 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
         # --- base odometro all'installazione: serve al confronto "km da quando usi l'integrazione"
         if odometer and odometer > 0:
             _inst = self.store.data.setdefault("install", {})
-            _man = _f(self.opts.get(CONF_INSTALL_ODO), 0.0)
+            _man = _f(self.opts.get(CONF_INSTALL_ODO), 1.0)
             if _man >= 100:
                 # baseline scelta a mano in Configura: vale piu' della cattura automatica
                 if _inst.get("odometer") != _man:
                     _inst["odometer"] = _man
                     _inst["date"] = _inst.get("date") or today_key
+                _inst.pop("mode", None)
+            elif _man == 0:
+                # 0 = dall'inizio vita auto: conta tutti i km, cresce col contachilometri
+                if _f(_inst.get("odometer")) != 0.0 or _inst.get("mode") != "birth":
+                    _inst["odometer"] = 0.0
+                    _inst["mode"] = "birth"
+                    _inst["date"] = _inst.get("date") or today_key
             elif _f(_inst.get("odometer")) < 100:
-                # valori di default (0/1 km) non sono una scelta: la baseline si
-                # aggancia all'odometro attuale, altrimenti "da quando usi
-                # l'integrazione" contava TUTTI i km dell'auto (segnalato)
+                # 1 (default) = dal giorno d'installazione: aggancia una volta l'odometro attuale
                 _inst["odometer"] = round(odometer, 1)
                 _inst["date"] = today_key
+                _inst.pop("mode", None)
         if not self.today_rec or self.today_rec.get("data") != today_key:
             if self.today_rec.get("data"):
                 prev = dict(self.today_rec)
@@ -1521,7 +1529,10 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
             _base0 = _f(self.store.data.get("install", {}).get("odometer"))
             # baseline inaffidabile (1 km): meglio i km davvero tracciati
             # dell'odometro intero (0 = "usa i viaggi", vedi _periodo)
-            km_tot = odometer - _base0 if 100 <= _base0 < odometer else 0.0
+            if _f(self.store.data.get("install", {}).get("mode")) == "birth":
+                km_tot = odometer if _base0 == 0 else max(0.0, odometer - _base0)
+            else:
+                km_tot = odometer - _base0 if 100 <= _base0 < odometer else 0.0
             # il totale non può essere MENO dei km realmente tracciati (viaggi): con una
             # baseline "all'attivazione" troppo alta il totale crollava sotto il mensile
             km_tot = max(km_tot, sum(_f(t.get("km")) for t in trips))
@@ -1638,11 +1649,14 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
             # È il numero PIÙ AFFIDABILE: entrambi i lati nascono da dati reali
             # (km percorsi con l'integrazione attiva vs ricariche registrate), zero input manuale.
             _inst = self.store.data.get("install", {})
+            _inst_mode = str(_inst.get("mode") or "")
             _odo_base = _f(_inst.get("odometer"))
-            savings["install_odometer"] = round(_odo_base, 1) if _odo_base > 0 else None
+            savings["install_odometer"] = 0.0 if _inst_mode == "birth" else (round(_odo_base, 1) if _odo_base > 0 else None)
             savings["install_date"] = _inst.get("date") or None
-            if _odo_base > 0 and odometer > _odo_base:
-                km_i = odometer - _odo_base
+            _birth = _inst_mode == "birth" and _odo_base == 0
+            _base_ok = (_birth and odometer > 0) or (_odo_base >= 100 and odometer > _odo_base)
+            if _base_ok:
+                km_i = odometer if _birth else (odometer - _odo_base)
                 termica_i = km_i * litri_100 * _prezzo_of(lambda d: True) / 100.0
                 elettrica_i = _f(savings.get("elettrico_totale"))  # solo ricariche registrate
                 savings["da_installazione"] = {
@@ -3606,7 +3620,12 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
                 self.persist(force=True)
             return
 
-        if now.hour < 20:                   # la sera, quando si decide se collegare
+        rt = str(self.entry.options.get(CONF_NOTIFY_READY_TIME, self.entry.data.get(CONF_NOTIFY_READY_TIME, DEFAULT_NOTIFY_READY_TIME)) or "21:00")
+        try:
+            rh, rm = (int(x) for x in rt.split(":")[:2])
+        except Exception:
+            rh, rm = 21, 0
+        if (now.hour, now.minute) < (rh, rm):  # ora notifica auto pronta configurabile
             return
         if str(counters.get("last_ready") or "") == now.date().isoformat():
             return
@@ -3971,9 +3990,10 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
         # --- avvio / fine ricarica ------------------------------------------------
         if events.get("charge_started") and self._switch_on("notify_start"):
             zona = data.get("tipo_ricarica", "")
+            nome_auto = self.entry.data.get(CONF_NAME) or self.entry.options.get(CONF_NAME) or self.entry.title or "Auto"
             await self._send_notify(
-                "⚡ Ricarica avviata",
-                f"La {data.get('capacity', 60):.0f}-kWh si sta caricando.\n"
+                "? Ricarica avviata",
+                f"La {nome_auto} si sta caricando.\n"
                 f"Tipo: {zona}\nBatteria: {data.get('battery')}%"
             )
         # notifica di FINE ricarica: NATIVA (testi modificabili dal pannello).

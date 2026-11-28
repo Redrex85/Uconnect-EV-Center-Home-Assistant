@@ -20,7 +20,7 @@
  */
 
 /** Versione compilata: usata per l'auto-refresh quando l'integrazione viene aggiornata. */
-const REC_VER = "1.0.22";
+const REC_VER = "1.0.24";
 let _recVerChecked = false;
 /** timestamp del caricamento pagina: cache-busting della foto utente senza flicker */
 const _REC_PAGE_TS = Date.now();
@@ -32,7 +32,7 @@ const I18N = {
     nav_p12: "Veicolo",
     nav_p11: "Wallbox", nav_p5: "Salute batteria", nav_p6: "Manutenzione", nav_p7: "Risparmi",
     nav_p8: "Extra", nav_p9: "Automazioni", nav_p10: "Impostazioni",
-    nts_ready: "?? Auto pronta",
+    nts_ready: "🚗 Auto pronta",
   },
   en: {
     h3_zone_ricarica: "\u{1F50C} Charging zones",
@@ -55,7 +55,7 @@ const I18N = {
     nts_start: "⚡ Charging started notification",
     nts_end: "🔋 Charging finished notification",
     nts_low: "⚠️ Low battery reminder",
-    nts_ready: "?? Car ready",
+    nts_ready: "🚗 Car ready",
     nt_cs: "Charge start",
     nt_cc: "Charge end",
     nt_lb: "Low battery",
@@ -164,6 +164,17 @@ const I18N = {
     h3_sperimentazione_gse: "\u26A1 GSE trial",
     h3_bilanciamento_fotovoltaico: "\u2600\uFE0F Solar balancing",
     h3_lingua: "\u{1F310} Language",
+    h3_aspetto_lingua: "🎨 Appearance & language",
+    h3_unita_visualizzazione: "📐 Units & display",
+    lbl_dist_unit: "Distance unit",
+    lbl_currency: "Currency",
+    lbl_fx_gbp: "EUR→GBP rate",
+    lbl_dec_sep: "Decimal separator",
+    opt_dec_locale: "Locale (language)",
+    opt_dec_comma: "Comma (1,234.56)",
+    opt_dec_dot: "Dot (1,234.56)",
+    note_display_only: "Panel display only: sensors and history stay in km/€.",
+
     lbl_viaggio_in_corso: "Trip in progress",
     lbl_wallbox_ora: "⚡ Wallbox now",
     lbl_carburante_evitato: "Fuel avoided",
@@ -341,7 +352,7 @@ const I18N = {
     nts_start: "⚡ Notification début de charge",
     nts_end: "🔋 Notification fin de charge",
     nts_low: "⚠️ Rappel batterie faible",
-    nts_ready: "?? Voiture pr?te",
+    nts_ready: "🚗 Voiture prête",
     nt_cs: "Début de recharge",
     nt_cc: "Fin de recharge",
     nt_lb: "Batterie faible",
@@ -450,6 +461,17 @@ const I18N = {
     h3_sperimentazione_gse: "\u26A1 Expérimentation GSE",
     h3_bilanciamento_fotovoltaico: "\u2600\uFE0F Équilibrage solaire",
     h3_lingua: "\u{1F310} Langue",
+    h3_aspetto_lingua: "🎨 Apparence et langue",
+    h3_unita_visualizzazione: "📐 Unités et affichage",
+    lbl_dist_unit: "Unité de distance",
+    lbl_currency: "Devise",
+    lbl_fx_gbp: "Taux EUR→GBP",
+    lbl_dec_sep: "S?parateur d?cimal",
+    opt_dec_locale: "Locale (langue)",
+    opt_dec_comma: "Virgule (1.234,56)",
+    opt_dec_dot: "Point (1,234.56)",
+    note_display_only: "Affichage panneau uniquement : capteurs et historique restent en km/€.",
+
     lbl_viaggio_in_corso: "Trajet en cours",
     lbl_wallbox_ora: "⚡ Wallbox maintenant",
     lbl_carburante_evitato: "Carburant évité",
@@ -627,7 +649,7 @@ const I18N = {
     nts_start: "⚡ Notificación inicio de carga",
     nts_end: "🔋 Notificación fin de carga",
     nts_low: "⚠️ Recordatorio batería baja",
-    nts_ready: "?? Coche listo",
+    nts_ready: "🚗 Coche listo",
     nt_cs: "Inicio de recarga",
     nt_cc: "Fin de recarga",
     nt_lb: "Batería baja",
@@ -744,6 +766,17 @@ const I18N = {
     h3_sperimentazione_gse: "⚡ Prueba GSE",
     h3_bilanciamento_fotovoltaico: "☀️ Balanceo solar",
     h3_lingua: "🌐 Idioma",
+    h3_aspetto_lingua: "🎨 Aspecto e idioma",
+    h3_unita_visualizzazione: "📐 Unidades y visualización",
+    lbl_dist_unit: "Unidad de distancia",
+    lbl_currency: "Moneda",
+    lbl_fx_gbp: "Tasa EUR→GBP",
+    lbl_dec_sep: "Separador decimal",
+    opt_dec_locale: "Local (idioma)",
+    opt_dec_comma: "Coma (1.234,56)",
+    opt_dec_dot: "Punto (1,234.56)",
+    note_display_only: "Solo visualización del panel: sensores e historial siguen en km/€.",
+
     lbl_viaggio_in_corso: "Viaje en curso",
     lbl_wallbox_ora: "⚡ Wallbox ahora",
     lbl_carburante_evitato: "Combustible evitado",
@@ -921,7 +954,7 @@ const I18N = {
     nts_start: "⚡ Benachrichtigung Ladebeginn",
     nts_end: "🔋 Benachrichtigung Ladeende",
     nts_low: "⚠️ Erinnerung niedrige Batterie",
-    nts_ready: "?? Auto bereit",
+    nts_ready: "🚗 Auto bereit",
     nt_cs: "Ladestart",
     nt_cc: "Ladeende",
     nt_lb: "Batterie schwach",
@@ -1038,6 +1071,17 @@ const I18N = {
     h3_sperimentazione_gse: "⚡ GSE-Test",
     h3_bilanciamento_fotovoltaico: "☀️ Solarausgleich",
     h3_lingua: "🌐 Sprache",
+    h3_aspetto_lingua: "🎨 Darstellung & Sprache",
+    h3_unita_visualizzazione: "📐 Einheiten & Anzeige",
+    lbl_dist_unit: "Entfernungseinheit",
+    lbl_currency: "W?hrung",
+    lbl_fx_gbp: "EUR→GBP-Kurs",
+    lbl_dec_sep: "Dezimaltrennzeichen",
+    opt_dec_locale: "Locale (Sprache)",
+    opt_dec_comma: "Komma (1.234,56)",
+    opt_dec_dot: "Punkt (1,234.56)",
+    note_display_only: "Nur Panel-Anzeige: Sensoren und Verlauf bleiben in km/€.",
+
     lbl_viaggio_in_corso: "Fahrt läuft",
     lbl_wallbox_ora: "⚡ Wallbox jetzt",
     lbl_carburante_evitato: "Vermiedener Kraftstoff",
@@ -3330,11 +3374,36 @@ class UconnectEvCenterPanel extends HTMLElement {
     const v = s ? this._attrAny(s, ["list", "items", "trips", "days", "viaggi", "ricariche", "data", "rows", "righe", "rotte"]) : null;
     return Array.isArray(v) ? v : [];
   }
+  _disp() {
+    try {
+      return {
+        dist: localStorage.getItem("rec_dist_unit") || "km",
+        cur: localStorage.getItem("rec_currency") || "EUR",
+        fx: parseFloat(localStorage.getItem("rec_fx_gbp") || "0.86") || 0.86,
+        dec: localStorage.getItem("rec_dec_sep") || "locale",
+      };
+    } catch (_) { return { dist: "km", cur: "EUR", fx: 0.86, dec: "locale" }; }
+  }
+  _locNum() {
+    const d = this._disp().dec;
+    if (d === "dot") return "en-US";
+    if (d === "comma") return "it-IT";
+    return _loc();
+  }
   _fmt(v, dec = 1) {
     if (v === null || v === undefined || isNaN(v)) return "—";
-    return v.toLocaleString("it-IT", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    return Number(v).toLocaleString(this._locNum(), { minimumFractionDigits: dec, maximumFractionDigits: dec });
   }
-  _i(v) { return v === null || v === undefined || isNaN(v) ? "—" : Math.round(v).toLocaleString("it-IT"); }
+  _i(v) { return v === null || v === undefined || isNaN(v) ? "—" : Math.round(Number(v)).toLocaleString(this._locNum()); }
+  _distUnit() { return this._disp().dist === "mi" ? "mi" : "km"; }
+  _moneyUnit() { return this._disp().cur === "GBP" ? "£" : "€"; }
+  _distV(v) { if (v === null || v === undefined || isNaN(v)) return null; const n = Number(v); return this._disp().dist === "mi" ? n * 0.621371 : n; }
+  _moneyV(v) { if (v === null || v === undefined || isNaN(v)) return null; const n = Number(v); return this._disp().cur === "GBP" ? n * this._disp().fx : n; }
+  _fmtDist(v, dec = 1) { const n = this._distV(v); return n === null ? "—" : this._fmt(n, dec); }
+  _fmtMoney(v, dec = 2) { const n = this._moneyV(v); return n === null ? "—" : this._fmt(n, dec); }
+  _effUnit() { return this._disp().dist === "mi" ? "kWh/100mi" : "kWh/100km"; }
+  _effV(v) { if (v === null || v === undefined || isNaN(v)) return null; const n = Number(v); return this._disp().dist === "mi" ? n / 0.621371 : n; }
+  _fmtEff(v, dec = 1) { const n = this._effV(v); return n === null ? "—" : this._fmt(n, dec); }
   _d(iso) { const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}-${m[2]}-${m[1]}` : (iso || "—"); }
   _zn(z) {
     const s = String(z ?? "").trim();
@@ -4102,6 +4171,19 @@ class UconnectEvCenterPanel extends HTMLElement {
         this._translateDom();
       });
     }
+    // impostazioni visualizzazione (solo pannello, localStorage)
+    const dmap = { dist: "rec_dist_unit", cur: "rec_currency", fx: "rec_fx_gbp", dec: "rec_dec_sep" };
+    this.shadowRoot.querySelectorAll("[data-disp]").forEach((el) => {
+      const k = el.dataset.disp, ls = dmap[k];
+      if (!ls) return;
+      const saved = localStorage.getItem(ls);
+      if (saved !== null && saved !== "") el.value = saved;
+      if (k === "fx" && (saved === null || saved === "")) el.value = "0.86";
+      el.addEventListener("change", () => {
+        localStorage.setItem(ls, el.value);
+        this._update();
+      });
+    });
     // notify salvato localmente → config runtime se non impostato in YAML
     if (!this._cfg.notify) { const nn = localStorage.getItem("rec_notify"); if (nn) this._cfg.notify = nn; }
     this._update();
@@ -4322,7 +4404,7 @@ class UconnectEvCenterPanel extends HTMLElement {
       ["sw_start", _t("nts_start", "⚡ Notifica avvio ricarica")],
       ["sw_end", _t("nts_end", "🔋 Notifica fine ricarica")],
       ["sw_low", _t("nts_low", "⚠️ Promemoria batteria bassa")],
-      ["sw_ready", _t("nts_ready", "?? Auto pronta")],
+      ["sw_ready", _t("nts_ready", "🚗 Auto pronta")],
       ["sw_scad", _t("nt_dead", "Scadenze")],
     ];
     const sig = rows.map(([k]) => S._field(k)).join("|");
@@ -4838,14 +4920,14 @@ class UconnectEvCenterPanel extends HTMLElement {
       const rows = this._list(this._sid("percorrenza"));
       const r = rows.find((x) => this._slug(String(x.nome ?? "")) === per);
       const v = r ? parseFloat(r[key]) : NaN;
-      el.textContent = isNaN(v) ? "—" : (key === "km" ? this._i(v) + " km" : this._fmt(v, 2) + " kWh");
+      el.textContent = isNaN(v) ? "—" : (key === "km" ? this._i(this._distV(v)) + " " + this._distUnit() : this._fmt(v, 2) + " kWh");
     });
     // tabella storico tagliandi
     const tbTag = root.querySelector('[data-c="tab-tagliandi"]');
     if (tbTag) {
       const rows = this._list(this._sid("tagliandi"));
       tbTag.innerHTML = rows.slice(0, 12).map((r) =>
-        `<tr><td>${this._esc(this._d(r.data))}</td><td>${this._i(parseFloat(r.km) || 0)}</td><td>${this._esc(r.tipo ?? "—")}</td><td><b>${this._fmt(parseFloat(r.costo ?? r.euro ?? 0), 0)} €</b></td><td><span class="dchip" data-mdel="${this._esc(r.id)}" title="Elimina">🗑</span></td></tr>`).join("")
+        `<tr><td>${this._esc(this._d(r.data))}</td><td>${this._i(parseFloat(r.km) || 0)}</td><td>${this._esc(r.tipo ?? "—")}</td><td><b>${this._fmtMoney(parseFloat(r.costo ?? r.euro ?? 0), 0)} ${this._moneyUnit()}</b></td><td><span class="dchip" data-mdel="${this._esc(r.id)}" title="Elimina">🗑</span></td></tr>`).join("")
         || `<tr><td colspan="5" style="color:var(--muted)">Nessun intervento registrato</td></tr>`;
     }
     // righe top/stop da attributi oggetto: [data-topstop="migliore|kwh_per_100km"]
@@ -5108,7 +5190,7 @@ class UconnectEvCenterPanel extends HTMLElement {
     set("kwh", this._fmt(st.kwh, 2));
     set("durata", this._fmt((st.durata_media_min || 0) / 60, 1) + " h");
     set("picco", this._fmt(st.picco_kw, 1));
-    set("costo", this._fmt(st.costo, 2) + " €");
+    set("costo", this._fmtMoney(st.costo, 2) + " " + this._moneyUnit());
     set("prezzo", this._fmt(st.prezzo_medio, 3));
     if (d1) d1.innerHTML = this._donut([
       { label: "AC (lenta)", n: (st.ac || {}).n, value: (st.ac || {}).kwh, color: "#3ea6ff" },
@@ -5556,14 +5638,14 @@ class UconnectEvCenterPanel extends HTMLElement {
       const max = Math.max(t.totale || 0, e.totale || 0, 1);
       const row = (label, val, color) => `
         <div style="margin-bottom:12px">
-          <div style="display:flex;justify-content:space-between;font-size:12.5px"><span>${label}</span><b>${this._fmt(val, 2)} €</b></div>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px"><span>${label}</span><b>${this._fmtMoney(val, 2)} ${this._moneyUnit()}</b></div>
           <div style="height:14px;border-radius:7px;background:var(--panel2);margin-top:5px;overflow:hidden">
             <i style="display:block;height:14px;border-radius:7px;width:${Math.max(3, ((val || 0) / max) * 100)}%;background:${color}"></i></div>
         </div>`;
       bar.innerHTML = row("🔴 Auto termica", t.totale, "#e05555")
         + row("🟢 Auto elettrica", e.totale, "#22c55e")
         + `<div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between">
-             <b>💚 Risparmio</b><b style="color:var(--accent);font-size:19px">${this._fmt(a.differenza, 2)} €</b></div>`;
+             <b>💚 Risparmio</b><b style="color:var(--accent);font-size:19px">${this._fmtMoney(a.differenza, 2)} ${this._moneyUnit()}</b></div>`;
     }
   }
   _wb_state_txt() {
@@ -5614,11 +5696,11 @@ class UconnectEvCenterPanel extends HTMLElement {
     head.dataset.c = "bars7-head";
     head.style.cssText = "font-size:11.5px;color:var(--muted);margin-bottom:8px";
     head.textContent = `7 ${_ui("giorni")}: ${this._i(totKm)} km · ${this._fmt(totKwh, 1)} kWh` +
-      (media > 0 ? ` · media ${this._fmt(media, 2)} km/kWh` : "");
+      (media > 0 ? ` · media ${this._fmtDist(media, 2)} ${this._distUnit()}/kWh` : "");
     box.parentElement.insertBefore(head, box);
     box.innerHTML = data.map((d) => {
       const h = d.km > 0 ? Math.round((d.km / max) * 100) : 2;
-      const tip = `${d.km} km · ${this._fmt(d.kwh, 2)} kWh · ${this._fmt(d.eff, 1)} kWh/100km${d.pct ? " · " + d.pct + "% usata" : ""}`;
+      const tip = `${d.km} km · ${this._fmt(d.kwh, 2)} kWh · ${this._fmtEff(d.eff, 1)} ${this._effUnit()}${d.pct ? " · " + d.pct + "% usata" : ""}`;
       return `<div title="${tip}" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%">
         <span style="font-size:10px;font-weight:700;color:var(--txt)">${d.km > 0 ? Math.round(d.km) : ""}</span>
         <div style="width:100%;background:var(--accent);opacity:.85;border-radius:4px 4px 0 0;height:${h}%"></div>
@@ -5664,7 +5746,7 @@ class UconnectEvCenterPanel extends HTMLElement {
     tb.innerHTML = rows.map(([k, g]) => {
       const eff = g.km > 0 ? g.kwh / g.km * 100 : 0;
       return `<tr><td>${this._esc(k)}</td><td>${g.n}</td><td>${this._i(g.km)}</td><td>${this._fmt(g.kwh, 1)}</td>
-        <td><span class="badge">${this._fmt(eff, 1)}</span></td><td>${this._fmt(g.costo, 2)} €</td></tr>`;
+        <td><span class="badge">${this._fmt(eff, 1)}</span></td><td>${this._fmtMoney(g.costo, 2)} ${this._moneyUnit()}</td></tr>`;
     }).join("") || `<tr><td colspan="6" style="color:var(--muted)">Nessun dato per il filtro</td></tr>`;
   }
   _tableMesi(root) {
@@ -5703,16 +5785,16 @@ class UconnectEvCenterPanel extends HTMLElement {
         const c = r ? r.costo : 0, k = r ? r.kwh : 0, km = r ? r.km : 0;
         const fv = r ? (r.fv || 0) : 0, bat = r ? (r.batteria || 0) : 0, pub = r ? (r.pubblica || 0) : 0;
         tC += c; tK += k; tKm += km; tFv += fv; tBat += bat; tPub += pub;
-        return `<tr><td>${nome}</td><td>${r ? this._fmt(c, 2) + " €" : (futuro ? "" : "0,00 €")}</td>
+        return `<tr><td>${nome}</td><td>${r ? this._fmtMoney(c, 2) + " " + this._moneyUnit() : (futuro ? "" : "0,00 €")}</td>
           <td>${r ? this._fmt(k, 1) + " kWh" : (futuro ? "" : "0,0 kWh")}</td>
           <td>${r ? this._fmt(fv, 1) + " kWh" : (futuro ? "" : "0,0 kWh")}</td>
           <td>${r ? this._fmt(bat, 1) + " kWh" : (futuro ? "" : "0,0 kWh")}</td>
           <td>${r ? this._fmt(pub, 1) + " kWh" : (futuro ? "" : "0,0 kWh")}</td>
-          <td>${r && km ? this._i(km) + " km" : (futuro ? "attesa" : "0 km")}</td></tr>`;
+          <td>${r && km ? this._i(this._distV(km)) + " " + this._distUnit() : (futuro ? "attesa" : "0 km")}</td></tr>`;
       }).join("");
-      return `<details class="anno" data-mk="${y}" ${op(y)}><summary><span class="tr">${y} · ${this._fmt(tC, 2)} € · ${this._fmt(tK, 1)} kWh · FV ${this._fmt(tFv, 1)} · Bat ${this._fmt(tBat, 1)} · Pub ${this._fmt(tPub, 1)} · ${this._i(tKm)} km</span></summary>
+      return `<details class="anno" data-mk="${y}" ${op(y)}><summary><span class="tr">${y} · ${this._fmtMoney(tC, 2)} ${this._moneyUnit()} · ${this._fmt(tK, 1)} kWh · FV ${this._fmt(tFv, 1)} · Bat ${this._fmt(tBat, 1)} · Pub ${this._fmt(tPub, 1)} · ${this._i(tKm)} km</span></summary>
         <table><tr><th>Mese</th><th>Costo</th><th>Ricaricati</th><th>Ricariche FV</th><th>Batteria FV</th><th>Ricariche Pubbliche</th><th>KM</th></tr>${rows}
-        <tr class="totrow"><td>TOTALE</td><td>${this._fmt(tC, 2)} €</td><td>${this._fmt(tK, 1)} kWh</td><td>${this._fmt(tFv, 1)} kWh</td><td>${this._fmt(tBat, 1)} kWh</td><td>${this._fmt(tPub, 1)} kWh</td><td>${this._i(tKm)} km</td></tr></table></details>`;
+        <tr class="totrow"><td>TOTALE</td><td>${this._fmtMoney(tC, 2)} ${this._moneyUnit()}</td><td>${this._fmt(tK, 1)} kWh</td><td>${this._fmt(tFv, 1)} kWh</td><td>${this._fmt(tBat, 1)} kWh</td><td>${this._fmt(tPub, 1)} kWh</td><td>${this._i(tKm)} km</td></tr></table></details>`;
     }).join("") || `<div style="color:var(--muted)">Nessun dato per l'anno scelto</div>`;
     box.querySelectorAll("details[data-mk]").forEach((d) => {
       d.addEventListener("toggle", () => { this._mesiOpen[d.dataset.mk] = d.open; });
@@ -5771,7 +5853,7 @@ class UconnectEvCenterPanel extends HTMLElement {
         <td><b>${this._fmt(parseFloat(r.km ?? r.chilometri ?? 0), 1)}</b></td>
         <td>${soc}</td><td>${d !== undefined && d !== null ? d + "%" : "—"}</td><td>${this._fmt(parseFloat(r.kwh_consumati ?? r.kwh ?? 0), 2)}</td>
         <td><span class="badge">${this._fmt(parseFloat(eff ?? 0), 1)}</span></td>
-        <td>${this._fmt(parseFloat(r.costo_stimato ?? r.costo ?? 0), 2)} €</td>
+        <td>${this._fmtMoney(parseFloat(r.costo_stimato ?? r.costo ?? 0), 2)} ${this._moneyUnit()}</td>
         <td>${this._zn(r.zona_partenza ?? r.ricarica_precedente)}${r.luogo_partenza ? `<br><span style="color:var(--muted);font-size:11px">${this._esc(r.luogo_partenza)}${r.paese_partenza ? " · " + this._esc(r.paese_partenza) : ""}</span>` : ""}</td>
         <td>${this._zn(r.zona_arrivo)}${r.luogo_arrivo ? `<br><span style="color:var(--muted);font-size:11px">${this._esc(r.luogo_arrivo)}${r.paese_arrivo ? " · " + this._esc(r.paese_arrivo) : ""}</span>` : ""}</td></tr>`;
     }).join("") || `<tr><td colspan="10" style="color:var(--muted)">Nessun viaggio per il filtro scelto</td></tr>`;
@@ -5839,7 +5921,7 @@ class UconnectEvCenterPanel extends HTMLElement {
       const cost = parseFloat(r.costo ?? 0) || 0;
       const pr = kwh > 0 ? cost / kwh : NaN;
       return `<tr><td>${this._esc(r.zona ?? "—")}</td><td>${r.n ?? 0}</td>
-        <td>${this._fmt(kwh, 2)}</td><td><b>${this._fmt(cost, 2)} €</b></td>
+        <td>${this._fmt(kwh, 2)}</td><td><b>${this._fmtMoney(cost, 2)} ${this._moneyUnit()}</b></td>
         <td>${isNaN(pr) ? "—" : this._fmt(pr, 3)}</td></tr>`;
     }).join("") || `<tr><td colspan="5" style="color:var(--muted)">Nessuna ricarica nel filtro</td></tr>`;
   }
@@ -5868,12 +5950,12 @@ class UconnectEvCenterPanel extends HTMLElement {
         <td>${this._fmt(parseFloat(r.kwh ?? r.energia ?? 0), 2)}</td>
         <td>${this._fmt(parseFloat(r.potenza_media_kw ?? r.kw_medio ?? 0), 2)}</td>
         <td>${this._fmt(parseFloat(r.kwh > 0 ? r.costo / r.kwh : NaN), 3)}</td>
-        <td><b>${this._fmt(parseFloat(r.costo ?? 0), 2)} €</b></td></tr>`;
+        <td><b>${this._fmtMoney(parseFloat(r.costo ?? 0), 2)} ${this._moneyUnit()}</b></td></tr>`;
     });
     if (vis.length) {
       const totKwh = vis.reduce((a, r) => a + (parseFloat(r.kwh ?? r.energia ?? 0) || 0), 0);
       const totCost = vis.reduce((a, r) => a + (parseFloat(r.costo ?? 0) || 0), 0);
-      cells.push(`<tr class="totrow"><td colspan="4" style="color:var(--muted);font-weight:700">TOTALE (${vis.length})</td><td><b>${this._fmt(totKwh, 2)}</b></td><td></td><td></td><td><b>${this._fmt(totCost, 2)} €</b></td></tr>`);
+      cells.push(`<tr class="totrow"><td colspan="4" style="color:var(--muted);font-weight:700">TOTALE (${vis.length})</td><td><b>${this._fmt(totKwh, 2)}</b></td><td></td><td></td><td><b>${this._fmtMoney(totCost, 2)} ${this._moneyUnit()}</b></td></tr>`);
     }
     tb.innerHTML = cells.join("") || `<tr><td colspan="8" style="color:var(--muted)">Nessuna ricarica registrata</td></tr>`;
   }
@@ -5946,7 +6028,7 @@ class UconnectEvCenterPanel extends HTMLElement {
           const nm = NOMI_MESI()[parseInt(m, 10) - 1] || m;
           return `<details class="mese" data-tk="${y}-${m}" ${op(`${y}-${m}`, `${y}-${m}` === lastKey)}>
             <summary>▼ ${nm} <span class="tr">${rs.length} ${_pl(rs.length, "giorni")} · <b>${this._i(kmM)} km</b></span></summary>
-            ${rs.map((r) => `<div class="giorno">• <b>${this._d(r.data)}</b> — ${this._fmt(r.km, 1)} km <span class="badge">${this._fmt(effOf(r), 1)}</span> · ${this._fmt(r.costo, 2)} €</div>`).join("")}
+            ${rs.map((r) => `<div class="giorno">• <b>${this._d(r.data)}</b> — ${this._fmtDist(r.km, 1)} ${this._distUnit()} <span class="badge">${this._fmt(effOf(r), 1)}</span> · ${this._fmtMoney(r.costo, 2)} ${this._moneyUnit()}</div>`).join("")}
           </details>`;
         }).join("")}
       </details>`;
@@ -5997,7 +6079,7 @@ class UconnectEvCenterPanel extends HTMLElement {
     const icons = { Inverno: "❄️", Primavera: "🌸", Estate: "☀️", Autunno: "🍂" };
     box.innerHTML = ["Inverno", "Primavera", "Estate", "Autunno"].map((s) => {
       const eff = acc[s].km > 0 ? acc[s].kwh / acc[s].km * 100 : NaN;
-      return `<div class="row"><span>${icons[s]} ${s}</span><b>${isNaN(eff) ? "—" : this._fmt(eff, 1) + " kWh/100km"}</b></div>`;
+      return `<div class="row"><span>${icons[s]} ${s}</span><b>${isNaN(eff) ? "—" : this._fmtEff(eff, 1) + " " + this._effUnit()}</b></div>`;
     }).join("") || `<div style="color:var(--muted)">Nessun dato stagionale</div>`;
   }
   _rowsAttr(root) {
@@ -6011,7 +6093,7 @@ class UconnectEvCenterPanel extends HTMLElement {
       // data-nostate: senza l'attributo mostra "—" invece dello STATO del sensore
       // (lo stato è in giorni: mostrarlo come "km" dava 35096 km fasulli)
       if (v === null) v = el.dataset.nostate ? "—" : (s ? s.state : "—");
-      if (typeof v === "object") v = v.rotta ? `${v.rotta} · ${this._fmt(parseFloat(v.eff ?? 0), 1)} kWh/100km` : (v.value ?? v.testo ?? JSON.stringify(v));
+      if (typeof v === "object") v = v.rotta ? `${v.rotta} · ${this._fmtEff(parseFloat(v.eff ?? 0), 1)} ${this._effUnit()}` : (v.value ?? v.testo ?? JSON.stringify(v));
       el.textContent = String(v);
     });
   }
@@ -6652,20 +6734,32 @@ const PAGES = () => ({
       <div class="row" style="gap:8px"><input data-zn="6" placeholder="7" style="flex:1;min-width:120px"><input data-zp="6" type="number" step="0.001" min="0" placeholder="0.25 €/kWh" style="width:130px"></div>
       <div class="row" style="gap:8px"><input data-zn="7" placeholder="8" style="flex:1;min-width:120px"><input data-zp="7" type="number" step="0.001" min="0" placeholder="0.25 €/kWh" style="width:130px"></div>
       <div class="btn" data-cmd="save_zones">💾 ${_t("btn_salva", "Salva")}</div></div>
-    <div class="card palette"><h3>${_t("h3_palette_colori_uconnect", "🎨 Palette (colori Uconnect)")}</h3>
+    <div class="card palette"><h3>${_t("h3_aspetto_lingua", "🎨 Aspetto e lingua")}</h3>
+      <div style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">${_t("h3_palette_colori_uconnect", "🎨 Palette (colori Uconnect)")}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">${THEMES.map(([id, dot, label]) => `<button class="btn" data-palette="${id}"><span class="sw" style="background:${dot}"></span> ${_t("theme_" + id, label)}</button>`).join("")}</div>
-      <div style="color:var(--muted);font-size:11.5px;margin-top:10px">Temi HA in /themes: uconnect-blu, giallo, verde, aviation</div></div>
-    <div class="card"><h3>${_t("h3_lingua", "🌐 Lingua")}</h3>
-      <div class="inp"><span>${_t("lbl_lingua_pannello", "Lingua pannello")}</span>
+      <div class="inp" style="margin-top:12px"><span>${_t("lbl_lingua_pannello", "Lingua pannello")}</span>
         <select data-lang style="width:150px">
-          <option value="">🌐 ${_t("opt_automatica_home_assistant", "Automatica (Home Assistant)")}</option>
-          <option value="it">🇮🇹 Italiano</option>
-          <option value="en">🇬🇧 English</option>
-          <option value="fr">🇫🇷 Français</option>
-          <option value="es">🇪🇸 Español</option>
-          <option value="de">🇩🇪 Deutsch</option>
+          <option value="">?? ${_t("opt_automatica_home_assistant", "Automatica (Home Assistant)")}</option>
+          <option value="it">???? Italiano</option>
+          <option value="en">???? English</option>
+          <option value="fr">???? Français</option>
+          <option value="es">???? Español</option>
+          <option value="de">???? Deutsch</option>
         </select></div>
-      <div style="color:var(--muted);font-size:11.5px;margin-top:4px">"Automatica" segue la lingua di HA.</div></div>
+      <div style="border-top:1px solid var(--line);margin:12px 0;padding-top:10px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em">${_t("h3_unita_visualizzazione", "📐 Unità e visualizzazione")}</div>
+      <div class="inp"><span>${_t("lbl_dist_unit", "Unità distanza")}</span>
+        <select data-disp="dist" style="width:150px"><option value="km">km</option><option value="mi">mi</option></select></div>
+      <div class="inp"><span>${_t("lbl_currency", "Valuta")}</span>
+        <select data-disp="cur" style="width:150px"><option value="EUR">? EUR</option><option value="GBP">? GBP</option></select></div>
+      <div class="inp"><span>${_t("lbl_fx_gbp", "Tasso EUR→GBP")}</span>
+        <input data-disp="fx" type="number" step="0.0001" min="0.1" max="5" style="width:110px"><span class="u">?/?</span></div>
+      <div class="inp"><span>${_t("lbl_dec_sep", "Separatore decimali")}</span>
+        <select data-disp="dec" style="width:150px">
+          <option value="locale">${_t("opt_dec_locale", "Locale (lingua)")}</option>
+          <option value="comma">${_t("opt_dec_comma", "Virgola (1.234,56)")}</option>
+          <option value="dot">${_t("opt_dec_dot", "Punto (1,234.56)")}</option>
+        </select></div>
+      <div style="color:var(--muted);font-size:11.5px;margin-top:4px">${_t("note_display_only", "Solo visualizzazione pannello: sensori e storico restano in km/€.")}</div></div>
     <div class="card"><h3>${_t("h3_notifiche", "🔔 Notifiche")}</h3>
       <div class="inp"><span>${_t("lbl_servizio_notify_2", "Servizio notify")}</span><input data-ls="rec_notify" data-f="notify" style="width:110px"><span class="u"></span></div>
       <div class="inp"><span>${_t("lbl_preavviso_scadenze", "Preavviso scadenze")}</span><input data-ls="rec_preavviso" value="30"><span class="u">gg</span></div></div></div>
@@ -6825,5 +6919,4 @@ const PAGES = () => ({
 if (!customElements.get("uconnect-ev-center-panel")) {
   customElements.define("uconnect-ev-center-panel", UconnectEvCenterPanel);
 }
-
 

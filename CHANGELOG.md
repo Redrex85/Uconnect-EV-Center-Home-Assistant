@@ -1,3 +1,18 @@
+## 1.0.24 - Fix display/pannello, notifiche e risparmi
+
+- **Fix garbling UI pannello**: riparate emoji/bandiere/label corrotte in "Aspetto e lingua", "Unità e visualizzazione" e automazioni. Ripuliti artefatti `?` da formattazione errata.
+- **Fix formattazione unità**: corretti casi in cui km/kWh/kWh/100km/% venivano mostrati come valuta (es. Salute batteria, viaggi/statistiche).
+- **Notifica avvio ricarica**: usa il nome auto configurato invece di "{cap}-kWh".
+- **Notifica auto pronta**: orario configurabile `notify_ready_time` in opzioni (default 21:00).
+- **Fix risparmi `install_odo=0` (birth)**: il confronto `da_installazione` ora viene calcolato anche in modalità "dall'inizio vita auto" (baseline 0, km = odometro totale); hardening baseline `_man==0`/`mode=birth`, `km_tot`, `_base_ok`.
+
+
+## 1.0.23 - Unit? display, valuta e fix risparmi
+
+- **Impostazioni Aspetto e lingua**: palette e lingua riunite in un solo riquadro, con nuove opzioni sotto.
+- **Unit? e visualizzazione (solo pannello)**: distanza km/mi, valuta EUR/GBP con tasso EUR?GBP manuale, separatore decimali (locale/virgola/punto). Solo display: sensori e storico restano in km/?.
+- **Fix `install_odo` / risparmi**: semantica coerente ? `0` = dall'inizio vita auto (tutti i km), `1` = dal giorno d'installazione (auto-cattura), `>=100` = km odometro alla data scelta. Etichette aggiornate in IT/EN/FR/ES/DE.
+
 ## 1.0.22 - Release: partenze apprese e shadow mode
 
 - **Partenze apprese (solo avvisi, nessun controllo wallbox)**: il nuovo sensore `sensor.<slug>_uso_tipico` impara dai viaggi gi? registrati i km tipici e l'orario di prima partenza per giorno della settimana (mediana / p80, ultimi 8 campioni). Attributi: `settimana`, `partenza_prevista`, `fonte` (reserve/learned/away), `campioni`, `kwh_mancanti`, `target_soc`.

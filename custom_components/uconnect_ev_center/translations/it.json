@@ -89,7 +89,7 @@
               "charging_entity": "Sensore/binary sensor in carica",
               "plug_entity": "Stato spina collegata (opzionale)",
               "location_entity": "Tracker GPS posizione auto (opzionale)",
-              "install_odo": "Chilometri all'attivazione — 0 = dal giorno d'installazione, 1 = dall'inizio vita auto (se usata: km all'acquisto)",
+              "install_odo": "Chilometri all'attivazione ? 0 = dall'inizio vita auto (tutti i km), 1 = dal giorno d'installazione, ?100 = km odometro a quella data",
               "powertrain": "Tipo (BEV / PHEV)"
             }
           },
@@ -371,7 +371,7 @@
               "charging_entity": "Sensore/binary sensor in carica",
               "plug_entity": "Stato spina collegata (opzionale)",
               "location_entity": "Tracker GPS posizione auto (opzionale)",
-              "install_odo": "Chilometri all'attivazione — 0 = dal giorno d'installazione, 1 = dall'inizio vita auto (se usata: km all'acquisto)",
+              "install_odo": "Chilometri all'attivazione ? 0 = dall'inizio vita auto (tutti i km), 1 = dal giorno d'installazione, ?100 = km odometro a quella data",
               "powertrain": "Tipo (BEV / PHEV)",
               "model": "Modello dell'auto — 1ª scelta: imposta la foto"
             }

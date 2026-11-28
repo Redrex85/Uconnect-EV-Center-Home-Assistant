@@ -89,7 +89,7 @@
               "charging_entity": "Charging sensor/binary sensor",
               "plug_entity": "Plug status (optional)",
               "location_entity": "Car GPS tracker (optional)",
-              "install_odo": "Odometer at setup — 0 = from install day, 1 = from car's first day (if used: km at purchase)",
+              "install_odo": "Odometer at setup ? 0 = from car's first day (all km), 1 = from install day, ?100 = odometer km at that date",
               "powertrain": "Type (BEV / PHEV)"
             }
           },
@@ -372,7 +372,7 @@
               "charging_entity": "Charging sensor/binary sensor",
               "plug_entity": "Plug status (optional)",
               "location_entity": "Car GPS tracker (optional)",
-              "install_odo": "Odometer at setup — 0 = from install day, 1 = from car's first day (if used: km at purchase)",
+              "install_odo": "Odometer at setup ? 0 = from car's first day (all km), 1 = from install day, ?100 = odometer km at that date",
               "powertrain": "Type (BEV / PHEV)"
             }
           },
