@@ -1,3 +1,7 @@
+## 1.0.25-beta - Beta di test (1.0.24 + fix)
+
+Beta per test prima di final. Include fix fatal `CONF_NOTIFY_READY_TIME`/`DEFAULT_NOTIFY_READY_TIME`, campo orario auto pronta, `notify_ready_time`, pannello `?`, unit? formattazione, `install_odo=0`/birth risparmi hardening.
+
 ## 1.0.24 - Fix display/pannello, notifiche e risparmi
 
 - **Fix garbling UI pannello**: riparate emoji/bandiere/label corrotte in "Aspetto e lingua", "Unità e visualizzazione" e automazioni. Ripuliti artefatti `?` da formattazione errata.

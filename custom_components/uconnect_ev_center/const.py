@@ -141,12 +141,14 @@ ZONE_GPS_RADIUS_M = 300        # raggio per abbinare il GPS a una zona con coord
 
 # notifiche scadenze
 CONF_NOTIFY_SERVICE = "notify_service"
+CONF_NOTIFY_READY_TIME = "notify_ready_time"
 CONF_NOTIFY_DAYS = "notify_days"
 CONF_TAGLIANDO_MODE = "tagliando_mode"
 CONF_TAGLIANDO_DATA = "tagliando_data"
 CONF_ASSICURAZIONE_COSTO = "assicurazione_costo"
 CONF_ASSICURAZIONE_DATA = "assicurazione_data"
 DEFAULT_NOTIFY_DAYS = 30
+DEFAULT_NOTIFY_READY_TIME = "21:00"
 DEFAULT_ASSICURAZIONE_COSTO = 400.0
 
 # partenze apprese: riserva di km sempre garantita (pavimento, non tetto)
