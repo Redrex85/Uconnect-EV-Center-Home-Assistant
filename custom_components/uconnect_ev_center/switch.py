@@ -40,6 +40,8 @@ async def async_setup_entry(
                    False, "mdi:home-lightning-bolt"),
         MateSwitch(coordinator, "battery_night_only", f"{name} Batteria Solo Senza Sole",
                    False, "mdi:weather-night"),
+        MateSwitch(coordinator, "notify_ready", f"{name} Notifica auto pronta",
+                   True, "mdi:car-clock"),
         # nome dal translation_key (entity.switch.notify_daily): non tocca gli entity_id esistenti
         MateSwitch(coordinator, "notify_scadenze", f"{name} Notifica Scadenze",
                    True, "mdi:calendar-alert"),

@@ -20,7 +20,7 @@
  */
 
 /** Versione compilata: usata per l'auto-refresh quando l'integrazione viene aggiornata. */
-const REC_VER = "1.0.21";
+const REC_VER = "1.0.22";
 let _recVerChecked = false;
 /** timestamp del caricamento pagina: cache-busting della foto utente senza flicker */
 const _REC_PAGE_TS = Date.now();
@@ -32,6 +32,7 @@ const I18N = {
     nav_p12: "Veicolo",
     nav_p11: "Wallbox", nav_p5: "Salute batteria", nav_p6: "Manutenzione", nav_p7: "Risparmi",
     nav_p8: "Extra", nav_p9: "Automazioni", nav_p10: "Impostazioni",
+    nts_ready: "?? Auto pronta",
   },
   en: {
     h3_zone_ricarica: "\u{1F50C} Charging zones",
@@ -54,6 +55,7 @@ const I18N = {
     nts_start: "⚡ Charging started notification",
     nts_end: "🔋 Charging finished notification",
     nts_low: "⚠️ Low battery reminder",
+    nts_ready: "?? Car ready",
     nt_cs: "Charge start",
     nt_cc: "Charge end",
     nt_lb: "Low battery",
@@ -339,6 +341,7 @@ const I18N = {
     nts_start: "⚡ Notification début de charge",
     nts_end: "🔋 Notification fin de charge",
     nts_low: "⚠️ Rappel batterie faible",
+    nts_ready: "?? Voiture pr?te",
     nt_cs: "Début de recharge",
     nt_cc: "Fin de recharge",
     nt_lb: "Batterie faible",
@@ -624,6 +627,7 @@ const I18N = {
     nts_start: "⚡ Notificación inicio de carga",
     nts_end: "🔋 Notificación fin de carga",
     nts_low: "⚠️ Recordatorio batería baja",
+    nts_ready: "?? Coche listo",
     nt_cs: "Inicio de recarga",
     nt_cc: "Fin de recarga",
     nt_lb: "Batería baja",
@@ -917,6 +921,7 @@ const I18N = {
     nts_start: "⚡ Benachrichtigung Ladebeginn",
     nts_end: "🔋 Benachrichtigung Ladeende",
     nts_low: "⚠️ Erinnerung niedrige Batterie",
+    nts_ready: "?? Auto bereit",
     nt_cs: "Ladestart",
     nt_cc: "Ladeende",
     nt_lb: "Batterie schwach",
@@ -3687,6 +3692,7 @@ class UconnectEvCenterPanel extends HTMLElement {
       case "sw_gse": return S._swid("sperimentazione_gse");
     case "sw_daily": return S._swid("riepilogo_giornaliero");
     case "sw_scad": return S._swid("notifica_scadenze");
+      case "sw_ready": return S._swid("notifica_auto_pronta");
       case "t_start": return S._tid("carica_orario_avvio");
       case "t_start_v": {
         // priorità alla PROGRAMMAZIONE salvata (quella dell'automazione), non all'entità time
@@ -4316,6 +4322,7 @@ class UconnectEvCenterPanel extends HTMLElement {
       ["sw_start", _t("nts_start", "⚡ Notifica avvio ricarica")],
       ["sw_end", _t("nts_end", "🔋 Notifica fine ricarica")],
       ["sw_low", _t("nts_low", "⚠️ Promemoria batteria bassa")],
+      ["sw_ready", _t("nts_ready", "?? Auto pronta")],
       ["sw_scad", _t("nt_dead", "Scadenze")],
     ];
     const sig = rows.map(([k]) => S._field(k)).join("|");

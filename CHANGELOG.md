@@ -1,3 +1,11 @@
+## 1.0.22 - Release: partenze apprese e shadow mode
+
+- **Partenze apprese (solo avvisi, nessun controllo wallbox)**: il nuovo sensore `sensor.<slug>_uso_tipico` impara dai viaggi gi? registrati i km tipici e l'orario di prima partenza per giorno della settimana (mediana / p80, ultimi 8 campioni). Attributi: `settimana`, `partenza_prevista`, `fonte` (reserve/learned/away), `campioni`, `kwh_mancanti`, `target_soc`.
+- **Due notifiche "auto pronta"**: avviso serale dopo le 20:00 se il SoC non basta per la partenza tipica (una volta al giorno), e rete di sicurezza "carica ora" entro 3 ore dalla partenza prevista (max una ogni 3 ore). Spina gi? collegata ? silenzio; spina ignota ? testo neutro. Accese/spente con lo switch `Notifica auto pronta` (Notifiche/Automazioni nel pannello).
+- **`reserve_km` nelle opzioni** (default 50 km, 0-500, step 5): pavimento sempre garantito. L'apprendimento alza solo se il giorno tipico ? pi? lungo; con `home_charge_share < 0.3` conta solo la riserva (fonte `away`).
+- **Shadow mode (validazione)**: modulo puro che registra ogni quartod'ora l'intenzione (charge/pause/none) e la confronta con la realt?, senza comandare la wallbox. Sensore `sensor.<slug>_shadow_accordo` (%) con attributi `giorni`, `quarti`, `pronti` (?80% accordo su ?7 giorni). Dati nello store, inclusi in export/import.
+- **Prime 2-3 settimane**: con pochi campioni (<3) vale solo la riserva e l'avviso pu? non scattare ? ? voluto. Tutto in locale, nessuna telemetria, nessuna chiamata esterna.
+
 ## 1.0.21 - Release: correzioni della segnalazione di @PedroHA2026
 
 Portati dalla gemella Renault (1.1.42) i fix della segnalazione di **@PedroHA2026**. Tre dei cinque punti si applicano pari pari; il pannello vuoto con Home Assistant in lingua non italiana non riguarda Uconnect (qui i sensori hanno il nome italiano fisso, quindi l'`entity_id` non cambia con la lingua della UI).

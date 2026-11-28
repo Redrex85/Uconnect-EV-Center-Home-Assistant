@@ -504,6 +504,16 @@ With the **Enterprise** profile, map the **grid sensor** (and, if you have a hom
 
 ⛽ **Fuel price (Italy)** — for the combustion comparison pick a sensor in the *Diesel price sensor €/l* field (**Fuel comparison** section). In Italy, use the HACS integration **[Fuel Prices Italy](https://github.com/nuggetz/ha-fuel-prices-ita)** (**MIMIT** open data, **no API key**): it creates sensors such as `sensor.fuel_prices_italy_diesel_self_service_avg` (average) or `..._min` (minimum) — select it there. The price is saved **day by day** and the comparison uses the **km-weighted average**.
 
+
+### Learned departures & shadow mode
+
+- **What it does**: learns typical km and first-departure time per weekday from trips already recorded. No wallbox control: notifications only.
+- **`uso_tipico` sensor**: state = km expected today (p80). Attributes: `settimana`, `partenza_prevista`, `fonte` (reserve/learned/away), `campioni`, `kwh_mancanti`, `target_soc`.
+- **Notifications**: evening alert after 20:00 if SoC is not enough (once per day) + safety net "charge now" within 3 hours of the expected departure (max every 3 hours). "Car ready" switch turns them off. Plugged in ? silent; plug unknown ? neutral text.
+- **`reserve_km`** (options, default 50 km): always-guaranteed floor; learning only raises it when the typical day is longer. With `home_charge_share < 0.3` only the reserve applies (`away`).
+- **Shadow mode**: logs every 15 minutes the intended decision (charge/pause/none) vs reality, without controlling anything. `shadow_accordo` sensor (%) with `giorni`, `quarti`, `pronti` (?80% over ?7 days). Validation before any future automation.
+- **First 2-3 weeks**: with few samples (<3) only the reserve applies; it may not alert ? intentional, not a bug.
+- **Privacy**: all local, no telemetry, no external calls.
 ### What it creates
 
 Over **90 entities** on the *"Uconnect EV Center"* device (prefix = the name you chose):

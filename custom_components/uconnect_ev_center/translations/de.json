@@ -291,7 +291,8 @@
               "low_soc_threshold": "Erinnerung min. %",
               "low_soc_start": "Beginn des Zeitfensters",
               "low_soc_end": "Ende des Zeitfensters",
-              "low_soc_days": "Wochentage"
+              "low_soc_days": "Wochentage",
+              "reserve_km": "Reserve-km immer bereit (Minimum eines typischen Tages)"
             }
           },
           "advanced": {
@@ -573,7 +574,8 @@
               "low_soc_threshold": "Erinnerung min. %",
               "low_soc_start": "Beginn des Zeitfensters",
               "low_soc_end": "Ende des Zeitfensters",
-              "low_soc_days": "Wochentage"
+              "low_soc_days": "Wochentage",
+              "reserve_km": "Reserve-km immer bereit (Minimum eines typischen Tages)"
             }
           },
           "advanced": {
@@ -607,6 +609,9 @@
       },
       "notify_daily": {
         "name": "Tageszusammenfassung"
+      },
+      "notify_ready": {
+        "name": "Benachrichtigung Auto bereit"
       }
     }
   },

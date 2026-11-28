@@ -1741,10 +1741,63 @@ try:
 except Exception as e:
     bad(f"export/import: {e}")
 
+# ---------------------------------------------------------------- [70] partenze apprese
+print("\n[70] Partenze apprese (uso tipico + notifica auto pronta)")
+try:
+    dep = os.path.join(CC, "departures.py")
+    assert os.path.exists(dep), "manca departures.py"
+    dsrc = open(dep, encoding="utf-8").read()
+    for name in ("DayStat", "Need", "weekday_stats", "need_for", "next_departure", "summary"):
+        assert f"def {name}" in dsrc or f"class {name}" in dsrc, f"manca {name} in departures.py"
+    for c in ("MIN_SAMPLES", "MAX_DAYS", "NIGHT_END_HOUR", "MODE_PLUS"):
+        assert c in dsrc, f"manca costante {c}"
+    src = open(os.path.join(CC, "coordinator.py"), encoding="utf-8").read()
+    assert "_refresh_departures" in src and "_check_departure_ready" in src, "manca wiring partenze nel coordinator"
+    assert "notify_ready" in src and '_switch_on("notify_ready")' in src, "manca gate notify_ready"
+    assert "last_ready" in src and "last_ready_now" in src, "manca dedupe notifica pronta"
+    sens = open(os.path.join(CC, "sensor.py"), encoding="utf-8").read()
+    assert "UsoTipico" in sens and "uso_tipico" in sens, "manca sensore uso_tipico"
+    sw = open(os.path.join(CC, "switch.py"), encoding="utf-8").read()
+    assert "notify_ready" in sw and "Notifica auto pronta" in sw, "manca switch notify_ready"
+    cf = open(os.path.join(CC, "config_flow.py"), encoding="utf-8").read()
+    assert "CONF_RESERVE_KM" in cf and "DEFAULT_RESERVE_KM" in cf, "manca opzione reserve_km"
+    const = open(os.path.join(CC, "const.py"), encoding="utf-8").read()
+    assert 'CONF_RESERVE_KM = "reserve_km"' in const and "DEFAULT_RESERVE_KM" in const, "manca costante reserve_km"
+    panel = open(os.path.join(CC, "www", "uconnect-ev-center-panel.js"), encoding="utf-8").read()
+    assert "sw_ready" in panel and "nts_ready" in panel, "manca toggle nts_ready nel pannello"
+    assert "notifica_auto_pronta" in panel, "manca mapping campo sw_ready"
+    for lang in ("strings.json", "translations/it.json", "translations/en.json",
+                 "translations/fr.json", "translations/es.json", "translations/de.json"):
+        txt = open(os.path.join(CC, lang), encoding="utf-8").read()
+        assert '"notify_ready"' in txt, f"notify_ready mancante in {lang}"
+        assert '"reserve_km"' in txt, f"reserve_km mancante in {lang}"
+    ok("modulo partenze, sensore uso_tipico, switch, opzione e i18n presenti")
+except Exception as e:
+    bad(f"partenze apprese: {e}")
+
+# ---------------------------------------------------------------- [71] shadow mode
+print("\n[71] Shadow mode (validazione, nessun controllo)")
+try:
+    sh = os.path.join(CC, "shadow.py")
+    assert os.path.exists(sh), "manca shadow.py"
+    ssrc = open(sh, encoding="utf-8").read()
+    for name in ("decide", "ShadowLog", "QUARTER", "MAX_GAP", "KEEP_DAYS"):
+        assert name in ssrc, f"manca {name} in shadow.py"
+    assert "def summary" in ssrc and "def update" in ssrc and "def to_dict" in ssrc, "ShadowLog incompleto"
+    src = open(os.path.join(CC, "coordinator.py"), encoding="utf-8").read()
+    assert "_shadow_tick" in src and "ShadowLog" in src, "shadow non collegato nel coordinator"
+    sto = open(os.path.join(CC, "store.py"), encoding="utf-8").read()
+    assert '"shadow"' in sto, "shadow non persistito nello store"
+    sens = open(os.path.join(CC, "sensor.py"), encoding="utf-8").read()
+    assert "ShadowAccordo" in sens and "shadow_accordo" in sens, "manca sensore shadow_accordo"
+    ok("shadow mode: modulo puro, log quarti, sensore accordo, persistenza store")
+except Exception as e:
+    bad(f"shadow mode: {e}")
+
 # ---------------------------------------------------------------- esito
 print("\n" + "=" * 62)
 if problemi:
-    print(f"PROBLEMI: {len(problemi)}  → correggi quanto sopra e rilancia lo script")
+    print(f"PROBLEMI: {len(problemi)}  ? correggi quanto sopra e rilancia lo script")
     for p in problemi:
         print("  -", p)
     print("Riprendi il lavoro seguendo agent.md sezione 3 e 4.")

@@ -291,7 +291,8 @@
               "low_soc_threshold": "Reminder min %",
               "low_soc_start": "Time window start",
               "low_soc_end": "Time window end",
-              "low_soc_days": "Days of the week"
+              "low_soc_days": "Days of the week",
+              "reserve_km": "Reserve km always ready (typical day minimum)"
             }
           },
           "advanced": {
@@ -573,7 +574,8 @@
               "low_soc_threshold": "Reminder min %",
               "low_soc_start": "Time window start",
               "low_soc_end": "Time window end",
-              "low_soc_days": "Days of the week"
+              "low_soc_days": "Days of the week",
+              "reserve_km": "Reserve km always ready (typical day minimum)"
             }
           },
           "advanced": {
@@ -607,6 +609,9 @@
       },
       "notify_daily": {
         "name": "Daily summary"
+      },
+      "notify_ready": {
+        "name": "Car ready notification"
       }
     }
   },
