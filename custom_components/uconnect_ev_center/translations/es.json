@@ -292,7 +292,8 @@
               "low_soc_start": "Inicio de la ventana horaria",
               "low_soc_end": "Fin de la ventana horaria",
               "low_soc_days": "Días de la semana",
-              "reserve_km": "Km de reserva siempre listos (m?nimo del d?a t?pico)"
+              "reserve_km": "Km de reserva siempre listos (m?nimo del d?a t?pico)",
+              "notify_ready_time": "Hora notificación coche listo"
             }
           },
           "advanced": {
@@ -575,7 +576,8 @@
               "low_soc_start": "Inicio de la ventana horaria",
               "low_soc_end": "Fin de la ventana horaria",
               "low_soc_days": "Días de la semana",
-              "reserve_km": "Km de reserva siempre listos (m?nimo del d?a t?pico)"
+              "reserve_km": "Km de reserva siempre listos (m?nimo del d?a t?pico)",
+              "notify_ready_time": "Hora notificación coche listo"
             }
           },
           "advanced": {
