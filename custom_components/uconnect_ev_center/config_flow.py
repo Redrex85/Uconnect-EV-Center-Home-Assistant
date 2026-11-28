@@ -89,6 +89,7 @@ from .const import (
     CONF_NOTIFY_CHARGE_START,
     CONF_NOTIFY_DAYS,
     CONF_NOTIFY_SERVICE,
+    CONF_NOTIFY_READY_TIME,
     CONF_TAGLIANDO_DATA,
     CONF_TAGLIANDO_MODE,
     CONF_NAME,
@@ -162,6 +163,7 @@ from .const import (
     DEFAULT_LOW_SOC_START,
     DEFAULT_LOW_SOC_END,
     DEFAULT_NOTIFY_DAYS,
+    DEFAULT_NOTIFY_READY_TIME,
     DEFAULT_RESERVE_KM,
     DEFAULT_RESERVE_KM,
     DEFAULT_POLL_INTERVAL,
@@ -620,6 +622,7 @@ def _settings_schema(defaults: dict[str, Any], lang: str = "it") -> vol.Schema:
         }), {"collapsed": True}),
         vol.Required("notify"): section(vol.Schema({
             vol.Optional(CONF_NOTIFY_SERVICE, description={"suggested_value": defaults.get(CONF_NOTIFY_SERVICE, "")}): TextSelector(),
+            vol.Optional(CONF_NOTIFY_READY_TIME, default=defaults.get(CONF_NOTIFY_READY_TIME, DEFAULT_NOTIFY_READY_TIME)): TimeSelector(),
             vol.Optional(CONF_NOTIFY_DAYS, default=defaults.get(CONF_NOTIFY_DAYS, DEFAULT_NOTIFY_DAYS)): NumberSelector(
                 NumberSelectorConfig(min=1, max=90, step=1, unit_of_measurement=_unit(lang, "gg"))),
             vol.Required(CONF_NOTIFY_CHARGE_START, default=defaults.get(CONF_NOTIFY_CHARGE_START, True)): BooleanSelector(),

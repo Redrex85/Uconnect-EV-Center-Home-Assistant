@@ -292,7 +292,8 @@
               "low_soc_start": "Time window start",
               "low_soc_end": "Time window end",
               "low_soc_days": "Days of the week",
-              "reserve_km": "Reserve km always ready (typical day minimum)"
+              "reserve_km": "Reserve km always ready (typical day minimum)",
+              "notify_ready_time": "Ready-to-leave notification time"
             }
           },
           "advanced": {
@@ -575,7 +576,8 @@
               "low_soc_start": "Time window start",
               "low_soc_end": "Time window end",
               "low_soc_days": "Days of the week",
-              "reserve_km": "Reserve km always ready (typical day minimum)"
+              "reserve_km": "Reserve km always ready (typical day minimum)",
+              "notify_ready_time": "Ready-to-leave notification time"
             }
           },
           "advanced": {

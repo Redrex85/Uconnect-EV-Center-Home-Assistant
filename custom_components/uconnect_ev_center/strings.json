@@ -292,7 +292,8 @@
               "low_soc_start": "Inizio fascia oraria",
               "low_soc_end": "Fine fascia oraria",
               "low_soc_days": "Giorni della settimana",
-              "reserve_km": "Reserve km always ready (typical day minimum)"
+              "reserve_km": "Reserve km always ready (typical day minimum)",
+              "notify_ready_time": "Orario notifica auto pronta"
             }
           },
           "advanced": {
@@ -575,7 +576,8 @@
               "low_soc_start": "Inizio fascia oraria",
               "low_soc_end": "Fine fascia oraria",
               "low_soc_days": "Giorni della settimana",
-              "reserve_km": "Reserve km always ready (typical day minimum)"
+              "reserve_km": "Reserve km always ready (typical day minimum)",
+              "notify_ready_time": "Orario notifica auto pronta"
             }
           },
           "advanced": {
