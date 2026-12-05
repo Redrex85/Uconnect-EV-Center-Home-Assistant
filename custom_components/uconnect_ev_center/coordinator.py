@@ -104,6 +104,7 @@ DEFAULT_WB_START_W,
     CONF_PLUG_ENTITY,
     CONF_POLL_INTERVAL,
     CONF_PRICE_HOME,
+    CONF_PRICE_HOME_ENTITY,
     ZONE_TIPI,
     TIPI_RICARICA,
     ZONE_FUORI,
@@ -428,6 +429,7 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
         self.powertrain = str(opts.get(CONF_POWERTRAIN) or "BEV").upper()
         self.target_soc = _f(opts.get(CONF_TARGET_SOC), 80.0)
         self.price_home = _f(opts.get(CONF_PRICE_HOME), 0.25)
+        self.price_home_entity = opts.get(CONF_PRICE_HOME_ENTITY) or ""
         self.price_public = _f(opts.get(CONF_PRICE_PUBLIC), 0.45)
         self.price_solar = _f(opts.get(CONF_PRICE_SOLAR), 0.0)
         self.charging_eff = (_f(opts.get(CONF_CHARGING_EFFICIENCY), DEFAULT_EFFICIENCY) or 90) / 100.0
@@ -836,10 +838,20 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
     def _price_for_zone(self, zone: str) -> float:
         z = (zone or "").lower()
         if z == "home":
-            return self.price_home
+            return self._home_price()
         if self.solar_zone and z == self.solar_zone:
             return self.price_solar
         return self.price_public
+
+    def _home_price(self) -> float:
+        """Prezzo casa: sensore live opzionale, altrimenti valore configurato."""
+        if self.price_home_entity:
+            st = self.hass.states.get(self.price_home_entity)
+            if st is not None and st.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE):
+                v = _f(st.state, -1.0)
+                if 0 <= v <= 10:
+                    return v
+        return self.price_home
 
     # ------------------------------------------------------------ zone di ricarica
     # La logica pura (validazione, distanza, opzioni filtro) sta in zones.py.
@@ -851,7 +863,7 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
         return zones_mod.default_zone(self.zones())
 
     def _zone_price(self, nome: str) -> float:
-        return zones_mod.zone_price(self.zones(), nome, self.price_home)
+        return zones_mod.zone_price(self.zones(), nome, self._home_price())
 
     def _zone_for_session(self, lat: float | None, lon: float | None, location: str) -> str:
         """Zona tariffaria della ricarica che inizia: GPS > a casa > Fuori."""
@@ -993,7 +1005,7 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
                 "kwh": round(r["kwh"], 2),
                 "eff": eff,
                 "km_medio": round(r["km"] / int(r["n"]), 1) if int(r["n"]) else 0.0,
-                "costo": round(r["kwh"] * self.price_home, 2),
+                "costo": round(r["kwh"] * self._home_price(), 2),
             })
         zone_routes.sort(key=lambda z: z["km"], reverse=True)
         valutabili = [z for z in zone_routes if z["eff"] > 0]
@@ -1628,7 +1640,7 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
             pre_kwh = _f(self.opts.get(CONF_PRE_KWH), 0.0)
             pre_eur = _f(self.opts.get(CONF_PRE_EUR), 0.0)
             if pre_eur <= 0 and pre_kwh > 0:
-                pre_eur = pre_kwh * self.price_home
+                pre_eur = pre_kwh * self._home_price()
             ric_reg = carb_ev  # ricariche registrate dall'integrazione
             savings["pre_kwh"] = round(pre_kwh, 2)
             savings["pre_eur"] = round(pre_eur, 2)
@@ -1694,7 +1706,7 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
             kwh_pub = sum(_charge_split(c)[3] for c in charges)
             savings["fv_kwh"] = round(kwh_fv, 2)
             # il kWh da FV costa il prezzo FV (spesso 0): risparmio = differenza vs rete casa
-            risparmio_kwh = max(self.price_home - self.price_solar, 0.0)
+            risparmio_kwh = max(self._home_price() - self.price_solar, 0.0)
             savings["fv_eur"] = round(kwh_fv * risparmio_kwh, 2)
             savings["casa_kwh"] = round(kwh_casa, 2)
             savings["batteria_kwh"] = round(kwh_bat, 2)
@@ -2448,7 +2460,7 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
         """Costo stimato, fonte ultima ricarica e DOPPIA VERIFICA con il GPS."""
         record["zona_partenza"] = self._zone_label(record.get("zona_partenza", ""))
         record["zona_arrivo"] = self._zone_label(record.get("zona_arrivo", ""))
-        record["costo_stimato"] = round(_f(record.get("kwh_consumati")) * self.price_home, 2)
+        record["costo_stimato"] = round(_f(record.get("kwh_consumati")) * self._home_price(), 2)
         # temperatura esterna all'arrivo: serve al grafico "consumi vs temperatura"
         if record.get("temp_est") is None:
             _t = self._read_temp()
@@ -3585,7 +3597,7 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
         if km <= 0.5 or kwh <= 0:
             return
         cons = round(kwh / km * 100, 2)
-        costo = round(kwh * _f(self.price_home), 2)
+        costo = round(kwh * self._home_price(), 2)
         costo_km = round(costo / km, 3)
         vals = {"km": round(km, 1), "kwh": round(kwh, 2), "costo": costo,
                 "cons": cons, "costkm": costo_km}

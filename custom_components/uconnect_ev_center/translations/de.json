@@ -250,6 +250,7 @@
               "price_home": "Hausenergiepreis",
               "price_public": "Preis öffentliche Ladesäule",
               "price_solar": "Solarkosten (0 = kostenlos)",
+              "price_home_entity": "Sensor Hausstrompreis (optional)",
               "solar_zone": "Name der Solar/BEB-Zone (leer = keine)",
               "pre_kwh": "kWh geladen VOR Nutzung der Integration (für Ersparnis)",
               "pre_eur": "€ bereits vor der Integration fürs Laden ausgegeben (hat Vorrang vor kWh)"
@@ -534,6 +535,7 @@
               "price_home": "Hausenergiepreis",
               "price_public": "Preis öffentliche Ladesäule",
               "price_solar": "Solarkosten (0 = kostenlos)",
+              "price_home_entity": "Sensor Hausstrompreis (optional)",
               "solar_zone": "Name der Solar/BEB-Zone (leer = keine)",
               "pre_kwh": "kWh geladen VOR Nutzung der Integration (für Ersparnis)",
               "pre_eur": "€ bereits vor der Integration fürs Laden ausgegeben (hat Vorrang vor kWh)"

@@ -20,7 +20,7 @@
  */
 
 /** Versione compilata: usata per l'auto-refresh quando l'integrazione viene aggiornata. */
-const REC_VER = "1.0.30-beta";
+const REC_VER = "1.0.31-beta";
 let _recVerChecked = false;
 /** timestamp del caricamento pagina: cache-busting della foto utente senza flicker */
 const _REC_PAGE_TS = Date.now();
@@ -33,7 +33,34 @@ const I18N = {
     nav_p11: "Wallbox", nav_p5: "Salute batteria", nav_p6: "Manutenzione", nav_p7: "Risparmi",
     nav_p8: "Extra", nav_p9: "Automazioni", nav_p10: "Impostazioni",
     nts_ready: "🚗 Auto pronta",
-  },
+          nav_p12: "Pronto per partire",
+        h3_apprendimento: "Pronto per partire",
+        lrn_status: "Stato",
+        lrn_samples: "Campioni",
+        lrn_week: "Settimana tipica",
+        lrn_next: "Prossima partenza",
+        lrn_source: "Fonte",
+        lrn_missing: "kWh mancanti",
+        lrn_target: "SoC target",
+        lrn_notify: "Notifiche",
+        lrn_shadow: "Modalità shadow",
+        lrn_only: "Solo avvisi: nessun controllo wallbox",
+        lrn_reserve: "Riserva km",
+        lrn_src_learned: "appreso",
+        lrn_src_reserve: "riserva",
+        lrn_src_away: "fuori casa",
+        lrn_src_plus: "riserva + viaggio",
+        lrn_st_pronto: "✅ Pronto per domani",
+        lrn_st_in_apprendimento: "🎓 In apprendimento",
+        lrn_st_da_caricare: "⚠️ Carica consigliata",
+        lrn_st_disattivo: "⚪ Avviso disattivo",
+        lrn_plug_true: "collegata",
+        lrn_plug_false: "scollegata",
+        lrn_plug_null: "sconosciuta",
+        lrn_avviso_serale: "Avviso serale",
+        lrn_avviso_carica_ora: "Carica ora",
+        lrn_nessun_dato: "Nessun dato",
+},
   en: {
     h3_zone_ricarica: "\u{1F50C} Charging zones",
     lbl_zona_ricarica: "Charging zone",
@@ -331,7 +358,34 @@ const I18N = {
     toast_no_lights: "⚠️ Lights not mapped (Settings → Commands)",
     toast_kwh: "⚠️ Enter the kWh",
     toast_no_stop: "⚠️ Charge stop not mapped (Settings → Wallbox)",
-  },
+          nav_p12: "Ready to leave",
+        h3_apprendimento: "Ready to leave",
+        lrn_status: "Status",
+        lrn_samples: "Samples",
+        lrn_week: "Typical week",
+        lrn_next: "Next departure",
+        lrn_source: "Source",
+        lrn_missing: "Missing kWh",
+        lrn_target: "SoC target",
+        lrn_notify: "Notifications",
+        lrn_shadow: "Shadow mode",
+        lrn_only: "Alerts only: no wallbox control",
+        lrn_reserve: "Reserve km",
+        lrn_src_learned: "learned",
+        lrn_src_reserve: "reserve",
+        lrn_src_away: "away",
+        lrn_src_plus: "reserve + trip",
+        lrn_st_pronto: "✅ Ready for tomorrow",
+        lrn_st_in_apprendimento: "🎓 Learning",
+        lrn_st_da_caricare: "⚠️ Charge recommended",
+        lrn_st_disattivo: "⚪ Alert disabled",
+        lrn_plug_true: "plugged",
+        lrn_plug_false: "unplugged",
+        lrn_plug_null: "unknown",
+        lrn_avviso_serale: "Evening alert",
+        lrn_avviso_carica_ora: "Charge now",
+        lrn_nessun_dato: "No data",
+},
   fr: {
     h3_zone_ricarica: "\u{1F50C} Zones de recharge",
     lbl_zona_ricarica: "Zone de recharge",
@@ -629,7 +683,34 @@ const I18N = {
     toast_no_lights: "⚠️ Feux non mappés (Réglages → Commandes)",
     toast_kwh: "⚠️ Saisissez les kWh",
     toast_no_stop: "⚠️ Arrêt recharge non mappé (Réglages → Wallbox)",
-  },
+          nav_p12: "Prêt au départ",
+        h3_apprendimento: "Prêt au départ",
+        lrn_status: "Statut",
+        lrn_samples: "Échantillons",
+        lrn_week: "Semaine type",
+        lrn_next: "Prochain départ",
+        lrn_source: "Source",
+        lrn_missing: "kWh manquants",
+        lrn_target: "Cible SoC",
+        lrn_notify: "Notifications",
+        lrn_shadow: "Mode shadow",
+        lrn_only: "Alertes uniquement: pas de contrôle wallbox",
+        lrn_reserve: "Km de réserve",
+        lrn_src_learned: "appris",
+        lrn_src_reserve: "réserve",
+        lrn_src_away: "absent",
+        lrn_src_plus: "réserve + trajet",
+        lrn_st_pronto: "✅ Prêt pour demain",
+        lrn_st_in_apprendimento: "🎓 Apprentissage",
+        lrn_st_da_caricare: "⚠️ Charge recommandée",
+        lrn_st_disattivo: "⚪ Alerte désactivée",
+        lrn_plug_true: "branché",
+        lrn_plug_false: "débranché",
+        lrn_plug_null: "inconnu",
+        lrn_avviso_serale: "Alerte du soir",
+        lrn_avviso_carica_ora: "Charger maintenant",
+        lrn_nessun_dato: "Aucune donnée",
+},
   es: {
     h3_zone_ricarica: "\u{1F50C} Zonas de recarga",
     lbl_zona_ricarica: "Zona de recarga",
@@ -935,7 +1016,34 @@ const I18N = {
     toast_no_lights: "⚠️ Luces no mapeadas (Ajustes → Comandos)",
     toast_kwh: "⚠️ Introduce los kWh",
     toast_no_stop: "⚠️ Parada de recarga no mapeada (Ajustes → Wallbox)",
-  },
+          nav_p12: "Listo para salir",
+        h3_apprendimento: "Listo para salir",
+        lrn_status: "Estado",
+        lrn_samples: "Muestras",
+        lrn_week: "Semana típica",
+        lrn_next: "Próxima salida",
+        lrn_source: "Origen",
+        lrn_missing: "kWh faltantes",
+        lrn_target: "Objetivo SoC",
+        lrn_notify: "Notificaciones",
+        lrn_shadow: "Modo sombra",
+        lrn_only: "Solo avisos: sin control de wallbox",
+        lrn_reserve: "Km de reserva",
+        lrn_src_learned: "aprendido",
+        lrn_src_reserve: "reserva",
+        lrn_src_away: "fuera",
+        lrn_src_plus: "reserva + viaje",
+        lrn_st_pronto: "✅ Listo para mañana",
+        lrn_st_in_apprendimento: "🎓 Aprendiendo",
+        lrn_st_da_caricare: "⚠️ Carga recomendada",
+        lrn_st_disattivo: "⚪ Aviso desactivado",
+        lrn_plug_true: "conectado",
+        lrn_plug_false: "desconectado",
+        lrn_plug_null: "desconocido",
+        lrn_avviso_serale: "Aviso de la tarde",
+        lrn_avviso_carica_ora: "Cargar ahora",
+        lrn_nessun_dato: "Sin datos",
+},
   de: {
     h3_zone_ricarica: "\u{1F50C} Ladezonen",
     lbl_zona_ricarica: "Ladezone",
@@ -1241,7 +1349,34 @@ const I18N = {
     toast_no_lights: "⚠️ Lichter nicht zugeordnet (Einstellungen → Befehle)",
     toast_kwh: "⚠️ kWh eingeben",
     toast_no_stop: "⚠️ Ladestopp nicht zugeordnet (Einstellungen → Wallbox)",
-  },
+          nav_p12: "Bereit zur Abfahrt",
+        h3_apprendimento: "Bereit zur Abfahrt",
+        lrn_status: "Status",
+        lrn_samples: "Proben",
+        lrn_week: "Typische Woche",
+        lrn_next: "Nächste Abfahrt",
+        lrn_source: "Quelle",
+        lrn_missing: "Fehlende kWh",
+        lrn_target: "SoC-Ziel",
+        lrn_notify: "Benachrichtigungen",
+        lrn_shadow: "Shadow-Modus",
+        lrn_only: "Nur Benachrichtigungen: keine Wallbox-Steuerung",
+        lrn_reserve: "Reserve-Km",
+        lrn_src_learned: "gelernt",
+        lrn_src_reserve: "Reserve",
+        lrn_src_away: "weg",
+        lrn_src_plus: "Reserve + Fahrt",
+        lrn_st_pronto: "✅ Bereit für morgen",
+        lrn_st_in_apprendimento: "🎓 Lernt",
+        lrn_st_da_caricare: "⚠️ Laden empfohlen",
+        lrn_st_disattivo: "⚪ Warnung aus",
+        lrn_plug_true: "angeschlossen",
+        lrn_plug_false: "nicht angeschlossen",
+        lrn_plug_null: "unbekannt",
+        lrn_avviso_serale: "Benachrichtigung am Abend",
+        lrn_avviso_carica_ora: "Jetzt laden",
+        lrn_nessun_dato: "Keine Daten",
+},
 };
 
 const UI = {
@@ -3943,6 +4078,14 @@ class UconnectEvCenterPanel extends HTMLElement {
   // ------------------------------------------------------------- costruzione DOM
   _build() {
     this._built = true;
+    // la shadow DOM viene ricreata: le card create prima sono detached.
+    this._wbChart = null;
+    this._kmChart = null;
+    this._mapCard = null;
+    this._mapPos = null;
+    this._mapTs = 0;
+    this._mapTry = 0;
+    if (this._mapT) clearTimeout(this._mapT);
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     const c = this._cfg;
     this.shadowRoot.innerHTML = `
@@ -4902,6 +5045,7 @@ class UconnectEvCenterPanel extends HTMLElement {
       if (this._tempChart) this._tempChart.hass = this._hass;
     }
     this._drawSavings(root);
+    this._drawLearn(root);
     // tabelle scadenze (attributo scadenze di prossima_scadenza) — p1 (righe) e p8 (tabella)
     const _sc = this._st(this._sid("prossima_scadenza"));
     const _scRows = (_sc && Array.isArray(_sc.attributes.scadenze) ? _sc.attributes.scadenze : []);
@@ -5067,6 +5211,7 @@ class UconnectEvCenterPanel extends HTMLElement {
     if (typeof window.loadCardHelpers !== "function") return;
     try {
       const helpers = await window.loadCardHelpers();
+      if (!box.isConnected) return;   // _build() ha rifatto la DOM durante l'attesa
       const card = helpers.createCardElement({
         type: "map",
         entities: [{ entity: loc }],
@@ -5103,13 +5248,14 @@ class UconnectEvCenterPanel extends HTMLElement {
     if (!box) return;
     const hasApex = typeof customElements !== "undefined" && !!customElements.get("apexcharts-card");
     if (!hasApex) { this._noApexNotice(box); return; }
-    if (this._kmChart) { this._kmChart.hass = this._hass; return; }
+    if (this._kmChart && box.contains(this._kmChart)) { this._kmChart.hass = this._hass; return; }
     // se prima era attivo il fallback nativo, rimuovi la sua intestazione
     box.parentElement && box.parentElement.querySelectorAll("[data-c='bars7-head']")
       .forEach((el) => el.remove());
     if (typeof window.loadCardHelpers !== "function") return;
     try {
       const helpers = await window.loadCardHelpers();
+      if (!box.isConnected) return;   // _build() ha rifatto la DOM durante l'attesa
       const card = helpers.createCardElement({
         type: "custom:apexcharts-card",
         graph_span: "7d",
@@ -5254,7 +5400,7 @@ class UconnectEvCenterPanel extends HTMLElement {
         📦 Per questo grafico installa <b>apexcharts-card</b> da HACS → Frontend.</div>`;
       return;
     }
-    if (this._wbChart) { this._wbChart.hass = this._hass; return; }
+    if (this._wbChart && box.contains(this._wbChart)) { this._wbChart.hass = this._hass; return; }
     if (typeof window.loadCardHelpers !== "function") return;
     // il sensore può essere in W o in kW: se è kW moltiplico per 1000 (altrimenti resta invisibile)
     const _stWb = this._hass.states[ent];
@@ -5722,7 +5868,55 @@ class UconnectEvCenterPanel extends HTMLElement {
     }
     return out;
   }
-  _drawBars(box, data) {
+
+  _drawLearn(root) {
+    const s = this._st(this._sid("uso_tipico"));
+    const a = s && s.attributes ? s.attributes : {};
+    const sh = this._st(this._sid("shadow_accordo"));
+    const sa = sh && sh.attributes ? sh.attributes : {};
+    const set = (k, v) => root.querySelectorAll(`[data-l="${k}"]`).forEach((el) => { el.textContent = v; });
+    const pct = (k, v) => root.querySelectorAll(`[data-l="${k}"]`).forEach((el) => { el.style.width = Math.max(0, Math.min(100, Number(v) || 0)) + "%"; });
+    const src = String(a.fonte || "reserve");
+    const camp = Number(a.campioni || 0);
+    const attivo = a.notifica_attiva === true;
+    const kwh = Number(a.kwh_mancanti || 0);
+    let stKey = "pronto";
+    if (!attivo) stKey = "disattivo";
+    else if (camp < 3) stKey = "in_apprendimento";
+    else if (kwh > 1) stKey = "da_caricare";
+    set("status", _t("lrn_st_" + stKey, stKey));
+    set("samples", camp + "/3");
+    pct("learnbar", camp / 3 * 100);
+    set("reserve", _t("lrn_reserve", "Riserva km") + ": " + String(this._cfg.reserve_km ?? 50));
+    const week = Array.isArray(a.settimana) ? a.settimana : [];
+    const GIORNI = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
+    const tb = root.querySelector('[data-l="week"]');
+    if (tb) tb.innerHTML = week.map((w) => {
+      const wd = Number(w.weekday || 0);
+      const h = Number(w.departure_hour || 0);
+      const hh = String(Math.floor(h)).padStart(2, "0") + ":" + String(Math.round((h % 1) * 60)).padStart(2, "0");
+      const sTxt = String(w.source || (Number(w.samples || 0) >= 3 ? "learned" : "reserve"));
+      return `<tr><td>${_esc(GIORNI[wd] || wd)}</td><td>${this._fmtDist(w.km_p80 || w.km_median || 0, 0)} ${this._distUnit()}</td><td>${h ? hh : "—"}</td><td>${Number(w.samples || 0)}</td><td><span class="badge">${_esc(_t("lrn_src_" + sTxt, sTxt))}</span></td></tr>`;
+    }).join("") || `<tr><td colspan="5" style="color:var(--muted)">${_t("lrn_nessun_dato", "Nessun dato")}</td></tr>`;
+    set("next", a.partenza_prevista ? String(a.partenza_prevista).slice(5, 16).replace("T", " ") : "—");
+    set("source", _t("lrn_src_" + src, src));
+    set("missing", this._fmt(kwh, 1) + " kWh");
+    set("target", this._fmt(a.target_soc || 0, 0) + "%");
+    const socSt = this._st(this._sid("batteria"));
+    const soc = socSt ? parseFloat(String(socSt.state).replace(",", ".")) : 0;
+    pct("socbar", Number(a.target_soc || 0) ? soc / Number(a.target_soc) * 100 : 0);
+    set("last_evening", a.ultimo_avviso ? String(a.ultimo_avviso).slice(5, 16).replace("T", " ") : "—");
+    set("last_now", a.ultimo_carica_ora ? String(a.ultimo_carica_ora).slice(5, 16).replace("T", " ") : "—");
+    const plug = a.spina;
+    set("plug", _t("lrn_plug_" + (plug === true ? "true" : plug === false ? "false" : "null"), String(plug)));
+    const acc = Number(sh && sh.state !== "unavailable" && sh.state !== "unknown" ? parseFloat(String(sh.state).replace(",", ".")) : 0);
+    set("shadow", this._fmt(acc, 0) + "% · " + Number(sa.giorni || 0) + " gg · " + Number(sa.quarti || 0) + " quarti");
+    pct("shadowbar", acc);
+    set("tile", _t("lrn_st_" + stKey, stKey));
+    set("tile2", a.partenza_prevista ? _t("lrn_next", "Prossima partenza") + ": " + String(a.partenza_prevista).slice(5, 16).replace("T", " ") : "");
+  }
+
+    _drawBars(box, data) {
     if (!box) return;
     const max = Math.max(1, ...data.map((d) => d.km));
     const totKwh = data.reduce((a, d) => a + d.kwh, 0);
@@ -6146,6 +6340,7 @@ const NAV = [
   ["p4", "🔌", "Ricariche"], ["p12", "🚗", "Veicolo"], ["p11", "🎛️", "Wallbox"], ["p5", "💚", "Salute batteria"],
   ["p6", "🔧", "Manutenzione"], ["p7", "💰", "Risparmi"], ["p8", "⭐", "Extra"],
   ["p9", "🤖", "Automazioni"], ["p10", "⚙️", "Impostazioni"],
+  ["p13", "🚚", "Pronto per partire"],
 ];
 const THEMES = [
   ["ev", "#ffd23f", "⚡ EV Center"],
@@ -6951,6 +7146,37 @@ const PAGES = () => ({
       <div class="row"><span>${_t("lbl_prelievo_rete", "Prelievo rete")}</span><b><span data-wb="bal_grid">—</span> W</b></div>
       <div class="row"><span>${_t("lbl_ampere_impostati", "Ampere impostati")}</span><b><span data-wb="bal_amps">—</span> A</b></div>
       <div class="note">${_t("note_adatta_gli_ampere_per_tenere_il_prelievo", "Adatta gli ampere per tenere il prelievo da rete ~0. Con <b>Batteria solo senza sole</b> di giorno l'auto va a <b>solare puro</b>; la batteria entra solo quando la rete importa (sera/notte). Sensori in <b>Configura → Fotovoltaico</b>.")}</div></div></div>`,
+  p13: `<h1>${_t("h3_apprendimento", "Pronto per partire")}</h1>
+  <div class="card"><h3>${_t("lrn_status", "Stato")}</h3>
+    <div class="row"><span>${_t("lrn_status", "Stato")}</span><b style="color:var(--accent);font-size:17px" data-l="status">—</b></div>
+    <div class="row"><span>${_t("lrn_samples", "Campioni")}</span><b data-l="samples">—</b></div>
+    <div class="bar" style="margin-top:8px"><i data-l="learnbar" style="width:0%"></i></div>
+    <div style="color:var(--muted);font-size:11.5px;margin-top:6px" data-l="reserve">—</div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>${_t("lrn_week", "Settimana tipica")}</h3>
+      <table style="width:100%"><tr><th>${_t("lrn_week", "Settimana tipica")}</th><th>km</th><th>${_t("lrn_next", "Prossima partenza")}</th><th>${_t("lrn_samples", "Campioni")}</th><th>${_t("lrn_source", "Fonte")}</th></tr>
+      <tbody data-l="week"></tbody></table></div>
+    <div class="card"><h3>${_t("lrn_next", "Prossima partenza")}</h3>
+      <div class="row"><span>${_t("lrn_next", "Prossima partenza")}</span><b data-l="next">—</b></div>
+      <div class="row"><span>${_t("lrn_source", "Fonte")}</span><b data-l="source">—</b></div>
+      <div class="row"><span>${_t("lrn_missing", "kWh mancanti")}</span><b data-l="missing">—</b></div>
+      <div class="row"><span>${_t("lrn_target", "SoC target")}</span><b data-l="target">—</b></div>
+      <div class="bar" style="margin-top:8px"><i data-l="socbar" style="width:0%"></i></div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>${_t("lrn_notify", "Notifiche")}</h3>
+      <div class="row"><span>${_t("lrn_avviso_serale", "Avviso serale")}</span><b data-l="last_evening">—</b></div>
+      <div class="row"><span>${_t("lrn_avviso_carica_ora", "Carica ora")}</span><b data-l="last_now">—</b></div>
+      <div class="row"><span>${_t("lrn_plug_null", "sconosciuta")}</span><b data-l="plug">—</b></div>
+    </div>
+    <div class="card"><h3>${_t("lrn_shadow", "Modalità shadow")}</h3>
+      <div class="row"><span>${_t("lrn_status", "Stato")}</span><b data-l="shadow">—</b></div>
+      <div class="bar" style="margin-top:8px"><i data-l="shadowbar" style="width:0%"></i></div>
+      <div style="color:var(--muted);font-size:11.5px;margin-top:6px">${_t("lrn_only", "Solo avvisi: nessun controllo wallbox")}</div>
+    </div>
+  </div>`,
 });
 
 if (!customElements.get("uconnect-ev-center-panel")) {

@@ -250,6 +250,7 @@
               "price_home": "Precio de energía del hogar",
               "price_public": "Precio del punto de carga público",
               "price_solar": "Coste solar (0 = gratis)",
+              "price_home_entity": "Sensor precio energía casa (opcional)",
               "solar_zone": "Nombre de zona Solar/BEB (vacío = ninguna)",
               "pre_kwh": "kWh cargados ANTES de usar la integración (para el ahorro)",
               "pre_eur": "€ ya gastados en recarga antes de la integración (tiene prioridad sobre kWh)"
@@ -534,6 +535,7 @@
               "price_home": "Precio de energía del hogar",
               "price_public": "Precio del punto de carga público",
               "price_solar": "Coste solar (0 = gratis)",
+              "price_home_entity": "Sensor precio energía casa (opcional)",
               "solar_zone": "Nombre de zona Solar/BEB (vacío = ninguna)",
               "pre_kwh": "kWh cargados ANTES de usar la integración (para el ahorro)",
               "pre_eur": "€ ya gastados en recarga antes de la integración (tiene prioridad sobre kWh)"
