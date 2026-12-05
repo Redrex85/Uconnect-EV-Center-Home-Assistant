@@ -20,7 +20,7 @@
  */
 
 /** Versione compilata: usata per l'auto-refresh quando l'integrazione viene aggiornata. */
-const REC_VER = "1.0.29-beta";
+const REC_VER = "1.0.30-beta";
 let _recVerChecked = false;
 /** timestamp del caricamento pagina: cache-busting della foto utente senza flicker */
 const _REC_PAGE_TS = Date.now();
@@ -61,6 +61,7 @@ const I18N = {
     nt_lb: "Low battery",
     nt_sum: "Daily summary",
     nt_dead: "Deadlines",
+    nt_time_saved: "Time saved",
     nt_bal: "Home balancing",
     nt_sol: "Solar balancing",
     nt_gse_stop: "GSE stop",
@@ -358,6 +359,7 @@ const I18N = {
     nt_lb: "Batterie faible",
     nt_sum: "Résumé quotidien",
     nt_dead: "Échéances",
+    nt_time_saved: "Heure enregistrée",
     nt_bal: "Équilibrage maison",
     nt_sol: "Équilibrage solaire",
     nt_gse_stop: "GSE stop",
@@ -655,6 +657,7 @@ const I18N = {
     nt_lb: "Batería baja",
     nt_sum: "Resumen diario",
     nt_dead: "Vencimientos",
+    nt_time_saved: "Hora guardada",
     nt_bal: "Balanceo casa",
     nt_sol: "Balanceo solar",
     nt_gse_stop: "GSE stop",
@@ -960,6 +963,7 @@ const I18N = {
     nt_lb: "Batterie schwach",
     nt_sum: "Tageszusammenfassung",
     nt_dead: "Fristen",
+    nt_time_saved: "Uhrzeit gespeichert",
     nt_bal: "Hausausgleich",
     nt_sol: "Solarausgleich",
     nt_gse_stop: "GSE-Stopp",
@@ -3779,6 +3783,8 @@ class UconnectEvCenterPanel extends HTMLElement {
       case "t_stop": return S._tid("carica_orario_stop");
       case "t_low_start": return S._tid("promemoria_inizio");
       case "t_low_end": return S._tid("promemoria_fine");
+      case "t_sum": return S._tid("orario_riepilogo_giornaliero");
+      case "t_dead": return S._tid("orario_notifica_scadenze");
       case "sel_tipo": return S._selid("filtro_tipo_ricarica");
       case "sel_periodo": return S._selid("filtro_periodo_ricariche");
       case "sel_mese": return S._selid("filtro_mese_ricariche");
@@ -4403,30 +4409,57 @@ class UconnectEvCenterPanel extends HTMLElement {
     const host = root.querySelector('[data-c="notif-switches"]');
     if (!host) return;
     const S = this;
+    // [switch, label, campo orario]: l'orario c'e' solo dove la notifica parte a
+    // un'ora fissa (riepilogo, scadenze). Avvio/fine ricarica e batteria bassa
+    // nascono da un evento: un orario non avrebbe senso.
     const rows = [
-      ["sw_daily", _t("nts_sum", "📊 Riepilogo giornaliero")],
-      ["sw_start", _t("nts_start", "⚡ Notifica avvio ricarica")],
-      ["sw_end", _t("nts_end", "🔋 Notifica fine ricarica")],
-      ["sw_low", _t("nts_low", "⚠️ Promemoria batteria bassa")],
-      ["sw_ready", _t("nts_ready", "🚗 Auto pronta")],
-      ["sw_scad", _t("nt_dead", "Scadenze")],
+      ["sw_daily", _t("nts_sum", "📊 Riepilogo giornaliero"), "t_sum"],
+      ["sw_scad", _t("nt_dead", "Scadenze"), "t_dead"],
+      ["sw_start", _t("nts_start", "⚡ Notifica avvio ricarica"), null],
+      ["sw_end", _t("nts_end", "🔋 Notifica fine ricarica"), null],
+      ["sw_low", _t("nts_low", "⚠️ Promemoria batteria bassa"), null],
+      ["sw_ready", _t("nts_ready", "🚗 Auto pronta"), null],
     ];
-    const sig = rows.map(([k]) => S._field(k)).join("|");
+    const sig = rows.map(([k, , tf]) => `${S._field(k)}|${tf ? S._field(tf) : ""}`).join("|");
     if (host.dataset.sig !== sig) {
       host.dataset.sig = sig;
-      host.innerHTML = rows.map(([k, label]) => {
+      host.innerHTML = rows.map(([k, label, tf]) => {
         const id = S._field(k);
-        return `<div class="row"><span>${label}</span><label class="switch"><input type="checkbox" data-nsw="${S._esc(id)}"><span></span></label></div>`;
+        return `<div class="row"><span>${label}</span><span style="display:flex;align-items:center;gap:10px">` +
+          (tf ? `<input type="time" data-time="${tf}" style="width:96px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:inherit">` : "") +
+          `<label class="switch"><input type="checkbox" data-nsw="${_esc(k)}"><span></span></label></span></div>`;
       }).join("");
+      host.querySelectorAll("input[data-nsw]").forEach((inp) => {
+        inp.dataset.ent = S._field(inp.dataset.nsw);
+        inp.addEventListener("change", () => {
+          const eid = inp.dataset.ent;
+          if (!eid) return;
+          S._call("switch", inp.checked ? "turn_on" : "turn_off", { entity_id: eid });
+        });
+      });
+      host.querySelectorAll("input[data-time]").forEach((inp) => {
+        inp.dataset.ent = S._field(inp.dataset.time);
+        inp.addEventListener("change", () => {
+          const eid = inp.dataset.ent;
+          if (!eid || !inp.value) return;
+          S._call("time", "set_value", { entity_id: eid, time: inp.value + ":00" },
+            "⏰ " + _t("nt_time_saved", "Orario salvato"));
+        });
+      });
     }
-    rows.forEach(([k]) => {
+    rows.forEach(([k, , tf]) => {
       const id = S._field(k);
       const el = host.querySelector(`[data-nsw="${id}"]`);
       const st = S._hass.states[id];
       if (el && st && el.getRootNode().activeElement !== el) el.checked = st.state === "on";
+      if (tf) {
+        const ti = host.querySelector(`input[data-time="${tf}"]`);
+        const tid = S._field(tf);
+        const tst = tid ? S._hass.states[tid] : null;
+        if (ti && tst && ti.getRootNode().activeElement !== ti) ti.value = String(tst.state).slice(0, 5);
+      }
     });
   }
-
   _drawAutoToggles(root) {
     const host = root.querySelector('[data-c="autos-created"]');
     if (!host) return;

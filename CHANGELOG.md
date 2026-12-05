@@ -1,3 +1,9 @@
+## 1.0.30-beta - Notifiche a orario affidabili
+
+- **Fix notifiche perse con auto ferma**: l'aggiornamento usciva in anticipo quando nessun dato cambiava, saltando i controlli a orario (riepilogo giornaliero, promemoria scadenze, avviso partenza). Ora il ciclo completo gira almeno una volta all'ora.
+- Orario regolabile per **Riepilogo giornaliero** e **Scadenze**: nuovo campo orario accanto allo switch nella pagina Automazioni (entit? `time` dedicate, il valore in opzioni resta solo il default).
+- Le automazioni che ricaricano l'integrazione partono **spente** di default.
+
 ## 1.0.25-beta2 - Beta2 di test
 
 Include fix `CONF_RESERVE_KM` import in config_flow + `CONF_NOTIFY_READY_TIME`/`DEFAULT_NOTIFY_READY_TIME`, `notify_ready_time`, pannello `?`, `install_odo=0`/birth.

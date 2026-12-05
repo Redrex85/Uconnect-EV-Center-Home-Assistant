@@ -39,6 +39,8 @@ async def async_setup_entry(
         ("low_soc_end", f"{name} Promemoria Fine", base.get("low_soc_end", "22:00"), "mdi:clock-end"),
         ("charge_start_time", f"{name} Carica Orario Avvio", base.get("charge_start_time", "23:30"), "mdi:play-circle"),
         ("charge_stop_time", f"{name} Carica Orario Stop", base.get("charge_stop_time", "07:00"), "mdi:stop-circle"),
+        ("notify_summary_time", f"{name} Orario Riepilogo Giornaliero", base.get("notify_summary_time", "21:00"), "mdi:calendar-today"),
+        ("notify_scadenze_time", f"{name} Orario Promemoria Scadenze", base.get("notify_scadenze_time", "00:00"), "mdi:calendar-alert"),
     ]
     async_add_entities([
         MateTime(coordinator, key, label, _parse(initial), icon)

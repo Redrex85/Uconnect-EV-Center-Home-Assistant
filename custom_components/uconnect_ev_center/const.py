@@ -143,6 +143,11 @@ ZONE_GPS_RADIUS_M = 300        # raggio per abbinare il GPS a una zona con coord
 CONF_NOTIFY_SERVICE = "notify_service"
 CONF_NOTIFY_READY_TIME = "notify_ready_time"
 CONF_NOTIFY_DAYS = "notify_days"
+
+CONF_NOTIFY_SUMMARY_TIME = "notify_summary_time"
+CONF_NOTIFY_SCADENZE_TIME = "notify_scadenze_time"
+DEFAULT_NOTIFY_SUMMARY_TIME = "21:00"
+DEFAULT_NOTIFY_SCADENZE_TIME = "00:00"
 CONF_TAGLIANDO_MODE = "tagliando_mode"
 CONF_TAGLIANDO_DATA = "tagliando_data"
 CONF_ASSICURAZIONE_COSTO = "assicurazione_costo"
