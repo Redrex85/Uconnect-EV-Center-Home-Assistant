@@ -1,4 +1,5 @@
 ## 1.0.31-beta - - **Prezzo casa live (opzionale)**: nuovo campo `Sensore prezzo energia casa` in Configura → Prezzi energia. Se configurato, il pannello usa il valore in tempo reale al posto del prezzo fisso per i costi e il risparmio.
+- Fix simboli valuta in Impostazioni: "€ EUR" e "£ GBP" (prima mostravano "? EUR"/"? GBP").
 - **Fix grafico che sparisce**: le card ApexCharts (km, wallbox) vengono ricreate quando il pannello ricostruisce la shadow DOM, invece di restare agganciate a un elemento rimosso.
 - **Pagina «Pronto per partire»**: nuova vista con stato/apprendimento del giorno tipico, settimana tipo, prossima partenza, kWh mancanti, SoC target, avvisi serali/carica ora, spina e modalità shadow.
 - **Doppio emoji rimosso** dalla voce di menu.
