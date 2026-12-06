@@ -20,7 +20,7 @@
  */
 
 /** Versione compilata: usata per l'auto-refresh quando l'integrazione viene aggiornata. */
-const REC_VER = "1.0.34-beta";
+const REC_VER = "1.0.35-beta";
 let _recVerChecked = false;
 /** timestamp del caricamento pagina: cache-busting della foto utente senza flicker */
 const _REC_PAGE_TS = Date.now();
@@ -3222,6 +3222,13 @@ function _t(key, fallback) {
 function _ui(src) {
   const e = UI[src] || UI2[src];
   return (e && (e[_LANG] || e.it)) || src;
+}
+/** escape per HTML. Il pannello lo usa anche come metodo (`this._esc`); la copia
+ *  globale serve al codice portato dalle gemelle BYD/Renault, dove è globale. */
+function _esc(v) {
+  return String(v === null || v === undefined ? "" : v)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
 /** forme plurali per lingua: hr ha 1 / 2-4 / 5+ */

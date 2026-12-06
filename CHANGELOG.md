@@ -1,3 +1,7 @@
+## 1.0.35-beta - Fix pagina Pronto per partire (_drawLearn)
+
+- Fix errore JavaScript in `_drawLearn`: usava `_esc(...)` globale, che su Uconnect non esisteva (e' un metodo della classe). Aggiunta la funzione globale `_esc`, cosi' il codice portato dalle gemelle BYD/Renault funziona anche qui.
+
 ## 1.0.34-beta - Pannello Automazioni senza dipendenze da _esc
 
 - `data-nsw` usa le chiavi statiche degli switch: un escape mancante non può più far cadere l'intero pannello.
