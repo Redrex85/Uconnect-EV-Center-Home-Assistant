@@ -20,7 +20,7 @@
  */
 
 /** Versione compilata: usata per l'auto-refresh quando l'integrazione viene aggiornata. */
-const REC_VER = "1.0.33-beta";
+const REC_VER = "1.0.34-beta";
 let _recVerChecked = false;
 /** timestamp del caricamento pagina: cache-busting della foto utente senza flicker */
 const _REC_PAGE_TS = Date.now();
@@ -4566,12 +4566,13 @@ class UconnectEvCenterPanel extends HTMLElement {
     const sig = rows.map(([k, , tf]) => `${S._field(k)}|${tf ? S._field(tf) : ""}`).join("|");
     if (host.dataset.sig !== sig) {
       host.dataset.sig = sig;
-      host.innerHTML = rows.map(([k, label, tf]) => {
-        const id = S._field(k);
-        return `<div class="row"><span>${label}</span><span style="display:flex;align-items:center;gap:10px">` +
+      // chiavi statiche (sw_daily, t_sum...): niente _esc da interpolare, così un
+      // escape mancante non può far saltare il pannello.
+      host.innerHTML = rows.map(([k, label, tf]) =>
+        `<div class="row"><span>${label}</span><span style="display:flex;align-items:center;gap:10px">` +
           (tf ? `<input type="time" data-time="${tf}" style="width:96px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:inherit">` : "") +
-          `<label class="switch"><input type="checkbox" data-nsw="${S._esc(k)}"><span></span></label></span></div>`;
-      }).join("");
+          `<label class="switch"><input type="checkbox" data-nsw="${k}"><span></span></label></span></div>`,
+      ).join("");
       host.querySelectorAll("input[data-nsw]").forEach((inp) => {
         inp.dataset.ent = S._field(inp.dataset.nsw);
         inp.addEventListener("change", () => {
@@ -4592,7 +4593,7 @@ class UconnectEvCenterPanel extends HTMLElement {
     }
     rows.forEach(([k, , tf]) => {
       const id = S._field(k);
-      const el = host.querySelector(`[data-nsw="${S._esc(k)}"]`);
+      const el = host.querySelector(`[data-nsw="${k}"]`);
       const st = S._hass.states[id];
       if (el && st && el.getRootNode().activeElement !== el) el.checked = st.state === "on";
       if (tf) {

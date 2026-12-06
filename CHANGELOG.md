@@ -1,3 +1,7 @@
+## 1.0.34-beta - Pannello Automazioni senza dipendenze da _esc
+
+- `data-nsw` usa le chiavi statiche degli switch: un escape mancante non può più far cadere l'intero pannello.
+
 ## 1.0.33-beta - Fix errore pannello Automazioni
 
 - Fix errore JavaScript `_drawNotifSwitches` che impediva l'apertura del pannello: `_esc` ora usato come metodo (`S._esc`) e `querySelector` degli switch usa la chiave giusta.
