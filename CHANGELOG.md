@@ -1,3 +1,12 @@
+## 1.0.36-beta - Avvio carica all'orario scelto e costo con tariffe dinamiche
+
+- **Avvio della ricarica programmata all'orario scelto**: l'early-exit del ciclo è orario ma gli orari scelti sono al minuto: se il primo poll dell'ora cadeva prima dell'orario (23:02 contro 23:05) la ricarica non partiva affatto. Programmazione e riepilogo ora girano anche nei cicli saltati (azioni idempotenti via contatori `sched_start_*`/`last_summary`).
+- **Costo ricarica con tariffe dinamiche**: con Octopus/Nord Pool il prezzo cambia dentro la stessa sessione, quindi il costo è integrato campione per campione (potenza × tempo reale al prezzo di quell'istante), con ripartizione rete/fotovoltaico da `min(wallbox, prelievo rete)`. L'energia mai campionata va all'ultimo prezzo noto; se l'integrale supera il misurato il costo viene scalato. Senza campioni si ricade sul calcolo classico.
+- Nuovi self-check `tools/test_costing.py` e `tools/test_schedule_guard.py`; nuovo modulo puro `costing.py`.
+- README: corretta la semantica di `install_odo` (`0` = dall'inizio vita auto, `1` = dal giorno d'installazione, `>=100` = km alla data d'acquisto).
+
+Porting Renault 1.2.3 e 1.2.4-beta.
+
 ## 1.0.35-beta - Fix pagina Pronto per partire (_drawLearn)
 
 - Fix errore JavaScript in `_drawLearn`: usava `_esc(...)` globale, che su Uconnect non esisteva (e' un metodo della classe). Aggiunta la funzione globale `_esc`, cosi' il codice portato dalle gemelle BYD/Renault funziona anche qui.
