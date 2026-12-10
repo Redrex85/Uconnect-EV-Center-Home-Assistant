@@ -194,9 +194,8 @@ Con il profilo **Enterprise** mappa il **sensore rete** (e, se hai la batteria d
 ⚠️ **Ricariche fatte prima dell'installazione**: dichiara **solo** i kWh **pagati** (colonnine/rete). **Non** inserire i kWh caricati dal tuo fotovoltaico: sono gratis e conteggiarli come spesa **ridurrebbe** il risparmio.
 
 ⚙️ **Da dove partono i km del confronto** — campo *Chilometri all'attivazione* (`install_odo`): è un **odometro di partenza**, non i km percorsi. Il risparmio **totale** usa `odometro attuale − install_odo`. **Predefinito: `1`.**
-- **`0`** = parte dall'**inizio della vita dell'auto** (km 0: conta **tutti** i km dell'odometro). Es.: odometro `21404` con `install_odo=0` → conta **21404 km**.
-- **`1`** (predefinito) = parte dal **giorno in cui hai installato l'integrazione** (odometro catturato al primo avvio; se un valore è già salvato, `1` non lo azzera).
-- **`≥100`** = baseline manuale: i **km che l'auto aveva** a quella data.
+- **`0`** = parte dal **giorno in cui hai installato l'integrazione** (odometro catturato al primo avvio; se un valore è già salvato, `0` non lo azzera).
+- **`1`** (predefinito) = parte **dall'inizio della vita dell'auto**: conta **tutto l'odometro**. Es.: odometro `21404` con `install_odo=1` → conta **21403 km**.
 - **Auto comprata usata?** Metti i **km che aveva alla data d'acquisto** (es. `45000`): così il risparmio parte da quando è tua.
 - ⚠️ Se conti **tutti** i km ma **non** hai dichiarato le ricariche pagate prima (riquadro sopra), il risparmio **si gonfia** (tutti i km "termici" contro ~zero costi elettrici): compila i **kWh/€ pagati prima** in *Configura → Prezzi*.
 
@@ -498,9 +497,8 @@ With the **Enterprise** profile, map the **grid sensor** (and, if you have a hom
 ⚠️ **Charges made before installing**: declare **only** the kWh you **paid** (public/grid). **Do not** enter kWh charged from your own solar: they are free, and counting them as an expense would **reduce** the saving.
 
 ⚙️ **Where the comparison km start** — *Kilometres at activation* field (`install_odo`): it is a **starting odometer**, not the km driven. The **total** saving uses `current odometer − install_odo`. **Default: `1`.**
-- **`0`** = starts from the **car's first day** (km 0: counts the **whole** odometer). E.g. odometer `21404` with `install_odo=0` → counts **21404 km**.
-- **`1`** (default) = starts from the **day you installed the integration** (odometer read on first boot; if a value is already saved, `1` does not clear it).
-- **`≥100`** = manual baseline: the **km the car had** at that date.
+- **`0`** = starts from the **day you installed the integration** (odometer read on first boot; if a value is already saved, `0` does not clear it).
+- **`1`** (default) = starts from the **car's very first day**: counts the **whole odometer**. E.g. odometer `21404` with `install_odo=1` → counts **21403 km**.
 - **Bought used?** Enter the **km it had at the purchase date** (e.g. `45000`): so the saving starts when it became yours.
 - ⚠️ If you count **all** km but did **not** declare the charges paid before (box above), the saving is **inflated** (all "thermal" km against ~zero electric costs): fill in the **kWh/€ paid before** in *Configure → Prices*.
 
@@ -814,9 +812,8 @@ Avec le profil **Enterprise**, mappez le **capteur réseau** (et, si vous avez u
 ⚠️ **Recharges faites avant l'installation** : déclarez **uniquement** les kWh **payés** (bornes/réseau). **N'inscrivez pas** les kWh rechargés par votre solaire : ils sont gratuits, et les compter comme dépense **réduirait** l'économie.
 
 ⚙️ **D'où partent les km de la comparaison** — champ *Kilométrage à l'activation* (`install_odo`) : c'est un **odomètre de départ**, pas les km parcourus. L'économie **totale** utilise `odomètre actuel − install_odo`. **Par défaut : `1`.**
-- **`0`** = part du **tout premier jour de la voiture** (km 0 : compte **tout** l'odomètre). Ex. : odomètre `21404` avec `install_odo=0` → compte **21404 km**.
-- **`1`** (par défaut) = part du **jour où vous avez installé l'intégration** (odomètre lu au premier démarrage ; si une valeur est déjà enregistrée, `1` ne l'efface pas).
-- **`≥100`** = base manuelle : les **km qu'avait la voiture** à cette date.
+- **`0`** = part du **jour où vous avez installé l'intégration** (odomètre lu au premier démarrage ; si une valeur est déjà enregistrée, `0` ne l'efface pas).
+- **`1`** (par défaut) = part du **tout premier jour de la voiture** : compte **tout l'odomètre**. Ex. : odomètre `21404` avec `install_odo=1` → compte **21403 km**.
 - **Voiture d'occasion ?** Mettez les **km qu'elle avait à la date d'achat** (ex. `45000`) : l'économie part de quand elle est à vous.
 - ⚠️ Si vous comptez **tous** les km mais n'avez **pas** déclaré les recharges payées avant (encadré ci-dessus), l'économie est **gonflée** (tous les km « thermiques » contre ~zéro coût électrique) : renseignez les **kWh/€ payés avant** dans *Configurer → Prix*.
 
