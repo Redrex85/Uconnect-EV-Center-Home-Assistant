@@ -1572,7 +1572,7 @@ try:
     assert 'if not self._switch_on("charge_sched")' in blk, \
         "gate carica programmata cambiato: controlla lo switch"
     assert "_switch_on(\"charge_sched\")" in blk, "manca il gate sullo switch"
-    assert "battery >= stop_target" in src, "ferma a SoC obiettivo rimossa"
+    assert "battery >= target" in src, "ferma a SoC obiettivo rimossa"
     assert "not in_window" in src, "ferma a fine finestra rimosso"
     cf = open(os.path.join(CC, "config_flow.py"), encoding="utf-8").read()
     assert 'CONF_CHARGE_SCHED_ENABLED, description' not in cf, \

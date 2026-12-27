@@ -20,7 +20,7 @@
  */
 
 /** Versione compilata: usata per l'auto-refresh quando l'integrazione viene aggiornata. */
-const REC_VER = "1.0.36-beta";
+const REC_VER = "1.0.25";
 let _recVerChecked = false;
 /** timestamp del caricamento pagina: cache-busting della foto utente senza flicker */
 const _REC_PAGE_TS = Date.now();
@@ -4184,6 +4184,7 @@ class UconnectEvCenterPanel extends HTMLElement {
           if (g("descrizione")) g("descrizione").value = r.note || "";
           this._editChargeId = id;
           this._editChargeData = r.data || "";
+          this._editWhen = { data: r.data || "", time: r.ora_inizio || "12:00" };
           const btn = this.shadowRoot.querySelector('[data-cmd="add_charge_manual"]');
           if (btn) { btn.textContent = "💾 Salva modifiche"; btn.scrollIntoView({ behavior: "smooth", block: "center" }); }
         }
@@ -4804,12 +4805,15 @@ class UconnectEvCenterPanel extends HTMLElement {
         if (descrizione) payload.descrizione = descrizione;
         const btnCM = this.shadowRoot.querySelector('[data-cmd="add_charge_manual"]');
         if (this._editChargeId) {
-          // la data si manda solo se l'utente l'ha cambiata (altrimenti l'ora originale resta)
-          if (data && data !== this._editChargeData) payload.quando = `${data}T12:00:00`;
+          const orig = this._editWhen || { data: this._editChargeData || "", time: "12:00" };
+          // la data si manda solo se l'utente l'ha cambiata, e CON l'ora originale:
+          // prima veniva forzata mezzogiorno e l'ora di inizio/fine si perdeva
+          if (data && data !== orig.data) payload.quando = `${data}T${orig.time}:00`;
           payload.charge_id = this._editChargeId;
           this._call("uconnect_ev_center", "update_charge", payload, "✏️ Ricarica modificata");
           this._editChargeId = null;
           this._editChargeData = null;
+          this._editWhen = null;
           if (btnCM) btnCM.textContent = "💾 Registra ricarica";
         } else {
           if (data) payload.quando = `${data}T12:00:00`;
@@ -5174,7 +5178,7 @@ class UconnectEvCenterPanel extends HTMLElement {
       attivo: on ? on.checked : true,
       inizio: (g("inizio") && g("inizio").value) || "23:30",
       fine: (g("fine") && g("fine").value) || "07:00",
-      soc: (g("soc") && parseInt(g("soc").value, 10)) || 80,
+      soc: parseInt((this._hass.states[this._field("n_target")] || {}).state, 10) || 80,
       modo: (g("modo") && g("modo").value) || "cool",
       temperatura: (g("temperatura") && parseInt(g("temperatura").value, 10)) || 21,
       giorni,
@@ -6186,15 +6190,15 @@ class UconnectEvCenterPanel extends HTMLElement {
       return `<tr><td>${this._d(r.data)}${r.ora_inizio ? " · " + r.ora_inizio : ""}${merged ? ' <span title="Ricarica fusa">🔗</span>' : ""}${act}</td>
         <td>${this._esc(r.tipo ?? "—")}${r.zona_tariffa ? ` <span class="dchip" title="${_t("lbl_zona_ricarica", "Zona di ricarica")}">${this._esc(r.zona_tariffa)}</span>` : ""}${r.luogo ? `<br><span style="color:var(--muted);font-size:11px">📍 ${this._esc(r.luogo)}${r.paese ? ", " + this._esc(r.paese) : ""}</span>` : ""}${r.note ? `<br><span style="color:var(--muted);font-size:11px">${this._esc(r.note)}</span>` : ""}</td><td>${dur}</td>
         <td><b>${dsoc}</b></td>
-        <td>${this._fmt(parseFloat(r.kwh ?? r.energia ?? 0), 2)}</td>
-        <td>${this._fmt(parseFloat(r.potenza_media_kw ?? r.kw_medio ?? 0), 2)}</td>
+        <td>${this._fmt(parseFloat(r.kwh ?? r.energia ?? 0), 2)} kWh</td>
+        <td>${this._fmt(parseFloat(r.potenza_media_kw ?? r.kw_medio ?? 0), 2)} kW</td>
         <td>${this._fmt(parseFloat(r.kwh > 0 ? r.costo / r.kwh : NaN), 3)}</td>
         <td><b>${this._fmtMoney(parseFloat(r.costo ?? 0), 2)} ${this._moneyUnit()}</b></td></tr>`;
     });
     if (vis.length) {
       const totKwh = vis.reduce((a, r) => a + (parseFloat(r.kwh ?? r.energia ?? 0) || 0), 0);
       const totCost = vis.reduce((a, r) => a + (parseFloat(r.costo ?? 0) || 0), 0);
-      cells.push(`<tr class="totrow"><td colspan="4" style="color:var(--muted);font-weight:700">TOTALE (${vis.length})</td><td><b>${this._fmt(totKwh, 2)}</b></td><td></td><td></td><td><b>${this._fmtMoney(totCost, 2)} ${this._moneyUnit()}</b></td></tr>`);
+      cells.push(`<tr class="totrow"><td colspan="4" style="color:var(--muted);font-weight:700">TOTALE (${vis.length})</td><td><b>${this._fmt(totKwh, 2)} kWh</b></td><td></td><td></td><td><b>${this._fmtMoney(totCost, 2)} ${this._moneyUnit()}</b></td></tr>`);
     }
     tb.innerHTML = cells.join("") || `<tr><td colspan="8" style="color:var(--muted)">Nessuna ricarica registrata</td></tr>`;
   }
@@ -6902,7 +6906,7 @@ const PAGES = () => ({
       <div class="row"><span>${_t("lbl_attivo", "Attivo")}</span><label class="switch"><input type="checkbox" data-schon="ricarica"><span></span></label></div>
       <div class="row"><span>${_t("lbl_inizio", "Inizio")}</span><input type="time" data-sch="ricarica" data-k="inizio" value="23:30"></div>
       <div class="row"><span>${_t("lbl_fine", "Fine")}</span><input type="time" data-sch="ricarica" data-k="fine" value="07:00"></div>
-      <div class="row"><span>${_t("lbl_soc_obiettivo", "SoC obiettivo %")}</span><input type="number" data-sch="ricarica" data-k="soc" value="80" min="50" max="100" style="width:80px"></div>
+      <div class="row"><span>${_t("lbl_soc_obiettivo", "SoC obiettivo %")}</span><input type="number" data-n="n_target" min="50" max="100" style="width:80px"></div>
       <div class="row" style="flex-wrap:wrap;gap:6px"><span>${_t("lbl_giorni", "Giorni")}</span>
         <span><span class="chip dchip" data-schday="ricarica|mon">Lun</span><span class="chip dchip" data-schday="ricarica|tue">Mar</span><span class="chip dchip" data-schday="ricarica|wed">Mer</span><span class="chip dchip" data-schday="ricarica|thu">Gio</span><span class="chip dchip" data-schday="ricarica|fri">Ven</span><span class="chip dchip" data-schday="ricarica|sat">Sab</span><span class="chip dchip" data-schday="ricarica|sun">Dom</span></span>
       </div>
@@ -7131,6 +7135,7 @@ const PAGES = () => ({
       <div class="row"><span>${_t("lbl_tempo_stimato", "Tempo stimato")}</span><b data-f="tempo_ric">—</b></div>
       <div class="row"><span>${_t("lbl_orario_stimato", "Orario stimato")}</span><b data-f="ora_compl">—</b></div>
       <div class="row"><span>${_t("lbl_costo_stimato", "Costo stimato")}</span><b><span data-f="costo_corr" data-dec="2">—</span> €</b></div>
+      <div class="inp"><span>${_t("lbl_obiettivo_ricarica", "Obiettivo ricarica")}</span><input data-n="n_target" style="width:80px"><span class="u">%</span></div>
       <div class="note">${_t("note_stima_verso_il_obiettivo_configurato_con", "Stima verso il % obiettivo configurato. Con auto non in carica mostra l'ultimo stato.")}</div></div></div>
   <div class="card" style="margin-top:16px"><h3>${_t("h3_potenza_wallbox_48_h", "⚡ Potenza wallbox (48 h)")}</h3>
     <div id="wbchart" style="min-height:150px"></div>
