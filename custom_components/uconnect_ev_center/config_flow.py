@@ -90,6 +90,9 @@ from .const import (
     CONF_NOTIFY_DAYS,
     CONF_NOTIFY_SERVICE,
     CONF_NOTIFY_READY_TIME,
+    CONF_NOTIFY_SCADENZE_TIME,
+    CONF_NOTIFY_SUMMARY_TIME,
+    CONF_RESERVE_KM,
     CONF_TAGLIANDO_DATA,
     CONF_TAGLIANDO_MODE,
     CONF_NAME,
@@ -97,6 +100,7 @@ from .const import (
     CONF_PLUG_ENTITY,
     CONF_POLL_INTERVAL,
     CONF_PRICE_HOME,
+    CONF_PRICE_HOME_ENTITY,
     CONF_PRICE_PUBLIC,
     CONF_PRICE_SOLAR,
     CONF_PRE_KWH,
@@ -139,11 +143,13 @@ from .const import (
     DEFAULT_GSE_KW_RIDOTTA,
     DEFAULT_GSE_START,
     DEFAULT_GSE_END,
+    CONF_WB_CURRENT,
     CONF_WB_POWER,
     CONF_WB_SESSION_ENERGY,
     CONF_WB_SESSION_TIME,
     CONF_WB_STATE,
     CONF_WB_TOTAL_ENERGY,
+    CONF_WB_VOLTAGE,
     DEFAULT_BOLLO_EV,
     DEFAULT_BOLLO_TERMICO,
     DEFAULT_CAPACITY,
@@ -164,7 +170,8 @@ from .const import (
     DEFAULT_LOW_SOC_END,
     DEFAULT_NOTIFY_DAYS,
     DEFAULT_NOTIFY_READY_TIME,
-    DEFAULT_RESERVE_KM,
+    DEFAULT_NOTIFY_SCADENZE_TIME,
+    DEFAULT_NOTIFY_SUMMARY_TIME,
     DEFAULT_RESERVE_KM,
     DEFAULT_POLL_INTERVAL,
     DEFAULT_PRICE_HOME,
@@ -328,7 +335,7 @@ def _car_schema(defaults: dict[str, Any], lang: str = "it") -> vol.Schema:    re
             vol.Optional(
                 CONF_LOCATION_ENTITY, description={"suggested_value": defaults.get(CONF_LOCATION_ENTITY)}
             ): EntitySelector(EntitySelectorConfig(domain=["device_tracker", "sensor"])),
-            # baseline confronto "da installazione": 0 = dal giorno d'installazione, 1 = dall'inizio vita auto
+            # baseline confronto "da installazione": 0 = dall'inizio vita auto, 1 = dal giorno d'installazione, >=100 = km odometro
             vol.Optional(CONF_INSTALL_ODO, default=defaults.get(CONF_INSTALL_ODO, 1.0)): NumberSelector(
                 NumberSelectorConfig(min=0, max=1000000, step=1, unit_of_measurement="km",
                                      mode=NumberSelectorMode.BOX)),
@@ -370,6 +377,12 @@ def _wallbox_schema(defaults: dict[str, Any], profile: str = DEFAULT_PROFILE) ->
             vol.Optional(
                 CONF_WB_POWER, description={"suggested_value": defaults.get(CONF_WB_POWER)}
             ): EntitySelector(EntitySelectorConfig(domain=["sensor", "number"])),
+            vol.Optional(
+                CONF_WB_CURRENT, description={"suggested_value": defaults.get(CONF_WB_CURRENT)}
+            ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+            vol.Optional(
+                CONF_WB_VOLTAGE, description={"suggested_value": defaults.get(CONF_WB_VOLTAGE)}
+            ): EntitySelector(EntitySelectorConfig(domain="sensor")),
             vol.Optional(
                 CONF_WB_STATE, description={"suggested_value": defaults.get(CONF_WB_STATE)}
             ): EntitySelector(EntitySelectorConfig(domain=["sensor", "binary_sensor"])),
@@ -577,6 +590,8 @@ def _settings_schema(defaults: dict[str, Any], lang: str = "it") -> vol.Schema:
         vol.Required("prices"): section(vol.Schema({
             vol.Required(CONF_PRICE_HOME, default=defaults.get(CONF_PRICE_HOME, DEFAULT_PRICE_HOME)): NumberSelector(
                 NumberSelectorConfig(min=0, max=10, step=0.001, unit_of_measurement="€/kWh", mode=NumberSelectorMode.BOX)),
+            vol.Optional(CONF_PRICE_HOME_ENTITY, description={"suggested_value": defaults.get(CONF_PRICE_HOME_ENTITY)}): EntitySelector(
+                EntitySelectorConfig(domain=["sensor", "number", "input_number"])),
             vol.Required(CONF_PRICE_PUBLIC, default=defaults.get(CONF_PRICE_PUBLIC, DEFAULT_PRICE_PUBLIC)): NumberSelector(
                 NumberSelectorConfig(min=0, max=10, step=0.001, unit_of_measurement="€/kWh", mode=NumberSelectorMode.BOX)),
             vol.Required(CONF_PRICE_SOLAR, default=defaults.get(CONF_PRICE_SOLAR, DEFAULT_PRICE_SOLAR)): NumberSelector(
@@ -623,6 +638,8 @@ def _settings_schema(defaults: dict[str, Any], lang: str = "it") -> vol.Schema:
         vol.Required("notify"): section(vol.Schema({
             vol.Optional(CONF_NOTIFY_SERVICE, description={"suggested_value": defaults.get(CONF_NOTIFY_SERVICE, "")}): TextSelector(),
             vol.Optional(CONF_NOTIFY_READY_TIME, default=defaults.get(CONF_NOTIFY_READY_TIME, DEFAULT_NOTIFY_READY_TIME)): TimeSelector(),
+            vol.Optional(CONF_NOTIFY_SUMMARY_TIME, default=defaults.get(CONF_NOTIFY_SUMMARY_TIME, DEFAULT_NOTIFY_SUMMARY_TIME)): TimeSelector(),
+            vol.Optional(CONF_NOTIFY_SCADENZE_TIME, default=defaults.get(CONF_NOTIFY_SCADENZE_TIME, DEFAULT_NOTIFY_SCADENZE_TIME)): TimeSelector(),
             vol.Optional(CONF_NOTIFY_DAYS, default=defaults.get(CONF_NOTIFY_DAYS, DEFAULT_NOTIFY_DAYS)): NumberSelector(
                 NumberSelectorConfig(min=1, max=90, step=1, unit_of_measurement=_unit(lang, "gg"))),
             vol.Required(CONF_NOTIFY_CHARGE_START, default=defaults.get(CONF_NOTIFY_CHARGE_START, True)): BooleanSelector(),

@@ -30,6 +30,8 @@
               "wallbox_session_time_entity": "Wallbox session time (s/min/h) — optional, else internal timer",
               "wb_charge_switch": "Wallbox charge start (switch or button) — used by Start charge and the automation (optional)",
               "wb_stop_switch": "Wallbox charge stop (switch or button) — used by Stop charge (optional)",
+              "wallbox_current_entity": "Wallbox charge current sensor (A, optional)",
+              "wallbox_voltage_entity": "Wallbox charge voltage sensor (V, optional)",
               "wallbox_temp_entity": "Wallbox temperature sensor (optional)"
             }
           },
@@ -198,6 +200,8 @@
               "wallbox_session_time_entity": "Wallbox session time (s/min/h) — optional, else internal timer",
               "wb_charge_switch": "Wallbox charge start (switch or button) — used by Start charge and the automation (optional)",
               "wb_stop_switch": "Wallbox charge stop (switch or button) — used by Stop charge (optional)",
+              "wallbox_current_entity": "Wallbox charge current sensor (A, optional)",
+              "wallbox_voltage_entity": "Wallbox charge voltage sensor (V, optional)",
               "wallbox_temp_entity": "Wallbox temperature sensor (optional)"
             }
           },
@@ -250,6 +254,7 @@
               "price_home": "Home energy price",
               "price_public": "Public charger price",
               "price_solar": "Solar cost (0 = free)",
+              "price_home_entity": "Home energy price sensor (optional)",
               "solar_zone": "Solar/BEB zone name (empty = none)",
               "pre_kwh": "kWh charged BEFORE using the integration (for savings)",
               "pre_eur": "€ already spent on charging before the integration (takes priority over kWh)"
@@ -482,6 +487,8 @@
               "wallbox_session_time_entity": "Wallbox session time (s/min/h) — optional, else internal timer",
               "wb_charge_switch": "Wallbox charge start (switch or button) — used by Start charge and the automation (optional)",
               "wb_stop_switch": "Wallbox charge stop (switch or button) — used by Stop charge (optional)",
+              "wallbox_current_entity": "Wallbox charge current sensor (A, optional)",
+              "wallbox_voltage_entity": "Wallbox charge voltage sensor (V, optional)",
               "wallbox_temp_entity": "Wallbox temperature sensor (optional)"
             }
           },
@@ -534,6 +541,7 @@
               "price_home": "Home energy price",
               "price_public": "Public charger price",
               "price_solar": "Solar cost (0 = free)",
+              "price_home_entity": "Home energy price sensor (optional)",
               "solar_zone": "Solar/BEB zone name (empty = none)",
               "pre_kwh": "kWh charged BEFORE using the integration (for savings)",
               "pre_eur": "€ already spent on charging before the integration (takes priority over kWh)"

@@ -30,6 +30,8 @@
               "wallbox_session_time_entity": "Temps de session wallbox (s/min/h) — optionnel, sinon compteur interne",
               "wb_charge_switch": "Démarrage charge wallbox (switch ou bouton) — utilisé par « Démarrer la charge » et l'automatisation (optionnel)",
               "wb_stop_switch": "Arrêt charge wallbox (switch ou bouton) — utilisé par « Arrêter la charge » (optionnel)",
+              "wallbox_current_entity": "Capteur de courant de charge du wallbox (A, optionnel)",
+              "wallbox_voltage_entity": "Capteur de tension de charge du wallbox (V, optionnel)",
               "wallbox_temp_entity": "Capteur de température du wallbox (optionnel)"
             }
           },
@@ -198,6 +200,8 @@
               "wallbox_session_time_entity": "Temps de session wallbox (s/min/h) — optionnel, sinon compteur interne",
               "wb_charge_switch": "Démarrage charge wallbox (switch ou bouton) — utilisé par « Démarrer la charge » et l'automatisation (optionnel)",
               "wb_stop_switch": "Arrêt charge wallbox (switch ou bouton) — utilisé par « Arrêter la charge » (optionnel)",
+              "wallbox_current_entity": "Capteur de courant de charge du wallbox (A, optionnel)",
+              "wallbox_voltage_entity": "Capteur de tension de charge du wallbox (V, optionnel)",
               "wallbox_temp_entity": "Capteur de température du wallbox (optionnel)"
             }
           },
@@ -250,6 +254,7 @@
               "price_home": "Prix énergie maison",
               "price_public": "Prix bornes publiques",
               "price_solar": "Coût photovoltaïque (0 = gratuit)",
+              "price_home_entity": "Capteur prix énergie maison (optionnel)",
               "solar_zone": "Nom de la zone photovoltaïque/BEB (vide = aucune)",
               "pre_kwh": "kWh rechargés AVANT d'utiliser l'intégration (pour le calcul des économies)",
               "pre_eur": "€ déjà dépensés en recharges avant l'intégration (priorité sur les kWh)"
@@ -482,6 +487,8 @@
               "wallbox_session_time_entity": "Temps de session wallbox (s/min/h) — optionnel, sinon compteur interne",
               "wb_charge_switch": "Démarrage charge wallbox (switch ou bouton) — utilisé par « Démarrer la charge » et l'automatisation (optionnel)",
               "wb_stop_switch": "Arrêt charge wallbox (switch ou bouton) — utilisé par « Arrêter la charge » (optionnel)",
+              "wallbox_current_entity": "Capteur de courant de charge du wallbox (A, optionnel)",
+              "wallbox_voltage_entity": "Capteur de tension de charge du wallbox (V, optionnel)",
               "wallbox_temp_entity": "Capteur de température du wallbox (optionnel)"
             }
           },
@@ -534,6 +541,7 @@
               "price_home": "Prix énergie maison",
               "price_public": "Prix bornes publiques",
               "price_solar": "Coût photovoltaïque (0 = gratuit)",
+              "price_home_entity": "Capteur prix énergie maison (optionnel)",
               "solar_zone": "Nom de la zone photovoltaïque/BEB (vide = aucune)",
               "pre_kwh": "kWh rechargés AVANT d'utiliser l'intégration (pour le calcul des économies)",
               "pre_eur": "€ déjà dépensés en recharges avant l'intégration (priorité sur les kWh)"

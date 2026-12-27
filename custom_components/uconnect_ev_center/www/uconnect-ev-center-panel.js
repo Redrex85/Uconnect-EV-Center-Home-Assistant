@@ -20,7 +20,7 @@
  */
 
 /** Versione compilata: usata per l'auto-refresh quando l'integrazione viene aggiornata. */
-const REC_VER = "1.0.25-beta";
+const REC_VER = "1.0.25";
 let _recVerChecked = false;
 /** timestamp del caricamento pagina: cache-busting della foto utente senza flicker */
 const _REC_PAGE_TS = Date.now();
@@ -33,7 +33,34 @@ const I18N = {
     nav_p11: "Wallbox", nav_p5: "Salute batteria", nav_p6: "Manutenzione", nav_p7: "Risparmi",
     nav_p8: "Extra", nav_p9: "Automazioni", nav_p10: "Impostazioni",
     nts_ready: "🚗 Auto pronta",
-  },
+          nav_p12: "Pronto per partire",
+        h3_apprendimento: "Pronto per partire",
+        lrn_status: "Stato",
+        lrn_samples: "Campioni",
+        lrn_week: "Settimana tipica",
+        lrn_next: "Prossima partenza",
+        lrn_source: "Fonte",
+        lrn_missing: "kWh mancanti",
+        lrn_target: "SoC target",
+        lrn_notify: "Notifiche",
+        lrn_shadow: "Modalità shadow",
+        lrn_only: "Solo avvisi: nessun controllo wallbox",
+        lrn_reserve: "Riserva km",
+        lrn_src_learned: "appreso",
+        lrn_src_reserve: "riserva",
+        lrn_src_away: "fuori casa",
+        lrn_src_plus: "riserva + viaggio",
+        lrn_st_pronto: "✅ Pronto per domani",
+        lrn_st_in_apprendimento: "🎓 In apprendimento",
+        lrn_st_da_caricare: "⚠️ Carica consigliata",
+        lrn_st_disattivo: "⚪ Avviso disattivo",
+        lrn_plug_true: "collegata",
+        lrn_plug_false: "scollegata",
+        lrn_plug_null: "sconosciuta",
+        lrn_avviso_serale: "Avviso serale",
+        lrn_avviso_carica_ora: "Carica ora",
+        lrn_nessun_dato: "Nessun dato",
+},
   en: {
     h3_zone_ricarica: "\u{1F50C} Charging zones",
     lbl_zona_ricarica: "Charging zone",
@@ -61,6 +88,7 @@ const I18N = {
     nt_lb: "Low battery",
     nt_sum: "Daily summary",
     nt_dead: "Deadlines",
+    nt_time_saved: "Time saved",
     nt_bal: "Home balancing",
     nt_sol: "Solar balancing",
     nt_gse_stop: "GSE stop",
@@ -330,7 +358,34 @@ const I18N = {
     toast_no_lights: "⚠️ Lights not mapped (Settings → Commands)",
     toast_kwh: "⚠️ Enter the kWh",
     toast_no_stop: "⚠️ Charge stop not mapped (Settings → Wallbox)",
-  },
+          nav_p12: "Ready to leave",
+        h3_apprendimento: "Ready to leave",
+        lrn_status: "Status",
+        lrn_samples: "Samples",
+        lrn_week: "Typical week",
+        lrn_next: "Next departure",
+        lrn_source: "Source",
+        lrn_missing: "Missing kWh",
+        lrn_target: "SoC target",
+        lrn_notify: "Notifications",
+        lrn_shadow: "Shadow mode",
+        lrn_only: "Alerts only: no wallbox control",
+        lrn_reserve: "Reserve km",
+        lrn_src_learned: "learned",
+        lrn_src_reserve: "reserve",
+        lrn_src_away: "away",
+        lrn_src_plus: "reserve + trip",
+        lrn_st_pronto: "✅ Ready for tomorrow",
+        lrn_st_in_apprendimento: "🎓 Learning",
+        lrn_st_da_caricare: "⚠️ Charge recommended",
+        lrn_st_disattivo: "⚪ Alert disabled",
+        lrn_plug_true: "plugged",
+        lrn_plug_false: "unplugged",
+        lrn_plug_null: "unknown",
+        lrn_avviso_serale: "Evening alert",
+        lrn_avviso_carica_ora: "Charge now",
+        lrn_nessun_dato: "No data",
+},
   fr: {
     h3_zone_ricarica: "\u{1F50C} Zones de recharge",
     lbl_zona_ricarica: "Zone de recharge",
@@ -358,6 +413,7 @@ const I18N = {
     nt_lb: "Batterie faible",
     nt_sum: "Résumé quotidien",
     nt_dead: "Échéances",
+    nt_time_saved: "Heure enregistrée",
     nt_bal: "Équilibrage maison",
     nt_sol: "Équilibrage solaire",
     nt_gse_stop: "GSE stop",
@@ -627,7 +683,34 @@ const I18N = {
     toast_no_lights: "⚠️ Feux non mappés (Réglages → Commandes)",
     toast_kwh: "⚠️ Saisissez les kWh",
     toast_no_stop: "⚠️ Arrêt recharge non mappé (Réglages → Wallbox)",
-  },
+          nav_p12: "Prêt au départ",
+        h3_apprendimento: "Prêt au départ",
+        lrn_status: "Statut",
+        lrn_samples: "Échantillons",
+        lrn_week: "Semaine type",
+        lrn_next: "Prochain départ",
+        lrn_source: "Source",
+        lrn_missing: "kWh manquants",
+        lrn_target: "Cible SoC",
+        lrn_notify: "Notifications",
+        lrn_shadow: "Mode shadow",
+        lrn_only: "Alertes uniquement: pas de contrôle wallbox",
+        lrn_reserve: "Km de réserve",
+        lrn_src_learned: "appris",
+        lrn_src_reserve: "réserve",
+        lrn_src_away: "absent",
+        lrn_src_plus: "réserve + trajet",
+        lrn_st_pronto: "✅ Prêt pour demain",
+        lrn_st_in_apprendimento: "🎓 Apprentissage",
+        lrn_st_da_caricare: "⚠️ Charge recommandée",
+        lrn_st_disattivo: "⚪ Alerte désactivée",
+        lrn_plug_true: "branché",
+        lrn_plug_false: "débranché",
+        lrn_plug_null: "inconnu",
+        lrn_avviso_serale: "Alerte du soir",
+        lrn_avviso_carica_ora: "Charger maintenant",
+        lrn_nessun_dato: "Aucune donnée",
+},
   es: {
     h3_zone_ricarica: "\u{1F50C} Zonas de recarga",
     lbl_zona_ricarica: "Zona de recarga",
@@ -655,6 +738,7 @@ const I18N = {
     nt_lb: "Batería baja",
     nt_sum: "Resumen diario",
     nt_dead: "Vencimientos",
+    nt_time_saved: "Hora guardada",
     nt_bal: "Balanceo casa",
     nt_sol: "Balanceo solar",
     nt_gse_stop: "GSE stop",
@@ -932,7 +1016,34 @@ const I18N = {
     toast_no_lights: "⚠️ Luces no mapeadas (Ajustes → Comandos)",
     toast_kwh: "⚠️ Introduce los kWh",
     toast_no_stop: "⚠️ Parada de recarga no mapeada (Ajustes → Wallbox)",
-  },
+          nav_p12: "Listo para salir",
+        h3_apprendimento: "Listo para salir",
+        lrn_status: "Estado",
+        lrn_samples: "Muestras",
+        lrn_week: "Semana típica",
+        lrn_next: "Próxima salida",
+        lrn_source: "Origen",
+        lrn_missing: "kWh faltantes",
+        lrn_target: "Objetivo SoC",
+        lrn_notify: "Notificaciones",
+        lrn_shadow: "Modo sombra",
+        lrn_only: "Solo avisos: sin control de wallbox",
+        lrn_reserve: "Km de reserva",
+        lrn_src_learned: "aprendido",
+        lrn_src_reserve: "reserva",
+        lrn_src_away: "fuera",
+        lrn_src_plus: "reserva + viaje",
+        lrn_st_pronto: "✅ Listo para mañana",
+        lrn_st_in_apprendimento: "🎓 Aprendiendo",
+        lrn_st_da_caricare: "⚠️ Carga recomendada",
+        lrn_st_disattivo: "⚪ Aviso desactivado",
+        lrn_plug_true: "conectado",
+        lrn_plug_false: "desconectado",
+        lrn_plug_null: "desconocido",
+        lrn_avviso_serale: "Aviso de la tarde",
+        lrn_avviso_carica_ora: "Cargar ahora",
+        lrn_nessun_dato: "Sin datos",
+},
   de: {
     h3_zone_ricarica: "\u{1F50C} Ladezonen",
     lbl_zona_ricarica: "Ladezone",
@@ -960,6 +1071,7 @@ const I18N = {
     nt_lb: "Batterie schwach",
     nt_sum: "Tageszusammenfassung",
     nt_dead: "Fristen",
+    nt_time_saved: "Uhrzeit gespeichert",
     nt_bal: "Hausausgleich",
     nt_sol: "Solarausgleich",
     nt_gse_stop: "GSE-Stopp",
@@ -1237,7 +1349,34 @@ const I18N = {
     toast_no_lights: "⚠️ Lichter nicht zugeordnet (Einstellungen → Befehle)",
     toast_kwh: "⚠️ kWh eingeben",
     toast_no_stop: "⚠️ Ladestopp nicht zugeordnet (Einstellungen → Wallbox)",
-  },
+          nav_p12: "Bereit zur Abfahrt",
+        h3_apprendimento: "Bereit zur Abfahrt",
+        lrn_status: "Status",
+        lrn_samples: "Proben",
+        lrn_week: "Typische Woche",
+        lrn_next: "Nächste Abfahrt",
+        lrn_source: "Quelle",
+        lrn_missing: "Fehlende kWh",
+        lrn_target: "SoC-Ziel",
+        lrn_notify: "Benachrichtigungen",
+        lrn_shadow: "Shadow-Modus",
+        lrn_only: "Nur Benachrichtigungen: keine Wallbox-Steuerung",
+        lrn_reserve: "Reserve-Km",
+        lrn_src_learned: "gelernt",
+        lrn_src_reserve: "Reserve",
+        lrn_src_away: "weg",
+        lrn_src_plus: "Reserve + Fahrt",
+        lrn_st_pronto: "✅ Bereit für morgen",
+        lrn_st_in_apprendimento: "🎓 Lernt",
+        lrn_st_da_caricare: "⚠️ Laden empfohlen",
+        lrn_st_disattivo: "⚪ Warnung aus",
+        lrn_plug_true: "angeschlossen",
+        lrn_plug_false: "nicht angeschlossen",
+        lrn_plug_null: "unbekannt",
+        lrn_avviso_serale: "Benachrichtigung am Abend",
+        lrn_avviso_carica_ora: "Jetzt laden",
+        lrn_nessun_dato: "Keine Daten",
+},
 };
 
 const UI = {
@@ -3084,6 +3223,13 @@ function _ui(src) {
   const e = UI[src] || UI2[src];
   return (e && (e[_LANG] || e.it)) || src;
 }
+/** escape per HTML. Il pannello lo usa anche come metodo (`this._esc`); la copia
+ *  globale serve al codice portato dalle gemelle BYD/Renault, dove è globale. */
+function _esc(v) {
+  return String(v === null || v === undefined ? "" : v)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
 
 /** forme plurali per lingua: hr ha 1 / 2-4 / 5+ */
 const _PL = {
@@ -3582,6 +3728,10 @@ class UconnectEvCenterPanel extends HTMLElement {
         return (typeof k === "number" && k > 0) ? k * 100 : c100;
       }
       case "risp_netto_tot": {
+        const s = S._sensorByPrefix("risparmio_totale_vs");
+        const a = s && s.attributes ? s.attributes : null;
+        const di = a && a.da_installazione;
+        if (a && a.install_odometer === 0 && di && typeof di.differenza === "number") return di.differenza;
         const vs = [S._field("risp_tot"), S._field("risp_tagliandi"), S._field("risp_bollo")].filter((v) => typeof v === "number");
         return vs.length ? vs.reduce((a, v) => a + v, 0) : null;
       }
@@ -3775,6 +3925,8 @@ class UconnectEvCenterPanel extends HTMLElement {
       case "t_stop": return S._tid("carica_orario_stop");
       case "t_low_start": return S._tid("promemoria_inizio");
       case "t_low_end": return S._tid("promemoria_fine");
+      case "t_sum": return S._tid("orario_riepilogo_giornaliero");
+      case "t_dead": return S._tid("orario_notifica_scadenze");
       case "sel_tipo": return S._selid("filtro_tipo_ricarica");
       case "sel_periodo": return S._selid("filtro_periodo_ricariche");
       case "sel_mese": return S._selid("filtro_mese_ricariche");
@@ -3933,6 +4085,14 @@ class UconnectEvCenterPanel extends HTMLElement {
   // ------------------------------------------------------------- costruzione DOM
   _build() {
     this._built = true;
+    // la shadow DOM viene ricreata: le card create prima sono detached.
+    this._wbChart = null;
+    this._kmChart = null;
+    this._mapCard = null;
+    this._mapPos = null;
+    this._mapTs = 0;
+    this._mapTry = 0;
+    if (this._mapT) clearTimeout(this._mapT);
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     const c = this._cfg;
     this.shadowRoot.innerHTML = `
@@ -4024,6 +4184,7 @@ class UconnectEvCenterPanel extends HTMLElement {
           if (g("descrizione")) g("descrizione").value = r.note || "";
           this._editChargeId = id;
           this._editChargeData = r.data || "";
+          this._editWhen = { data: r.data || "", time: r.ora_inizio || "12:00" };
           const btn = this.shadowRoot.querySelector('[data-cmd="add_charge_manual"]');
           if (btn) { btn.textContent = "💾 Salva modifiche"; btn.scrollIntoView({ behavior: "smooth", block: "center" }); }
         }
@@ -4399,30 +4560,58 @@ class UconnectEvCenterPanel extends HTMLElement {
     const host = root.querySelector('[data-c="notif-switches"]');
     if (!host) return;
     const S = this;
+    // [switch, label, campo orario]: l'orario c'e' solo dove la notifica parte a
+    // un'ora fissa (riepilogo, scadenze). Avvio/fine ricarica e batteria bassa
+    // nascono da un evento: un orario non avrebbe senso.
     const rows = [
-      ["sw_daily", _t("nts_sum", "📊 Riepilogo giornaliero")],
-      ["sw_start", _t("nts_start", "⚡ Notifica avvio ricarica")],
-      ["sw_end", _t("nts_end", "🔋 Notifica fine ricarica")],
-      ["sw_low", _t("nts_low", "⚠️ Promemoria batteria bassa")],
-      ["sw_ready", _t("nts_ready", "🚗 Auto pronta")],
-      ["sw_scad", _t("nt_dead", "Scadenze")],
+      ["sw_daily", _t("nts_sum", "📊 Riepilogo giornaliero"), "t_sum"],
+      ["sw_scad", _t("nt_dead", "Scadenze"), "t_dead"],
+      ["sw_start", _t("nts_start", "⚡ Notifica avvio ricarica"), null],
+      ["sw_end", _t("nts_end", "🔋 Notifica fine ricarica"), null],
+      ["sw_low", _t("nts_low", "⚠️ Promemoria batteria bassa"), null],
+      ["sw_ready", _t("nts_ready", "🚗 Auto pronta"), null],
     ];
-    const sig = rows.map(([k]) => S._field(k)).join("|");
+    const sig = rows.map(([k, , tf]) => `${S._field(k)}|${tf ? S._field(tf) : ""}`).join("|");
     if (host.dataset.sig !== sig) {
       host.dataset.sig = sig;
-      host.innerHTML = rows.map(([k, label]) => {
-        const id = S._field(k);
-        return `<div class="row"><span>${label}</span><label class="switch"><input type="checkbox" data-nsw="${S._esc(id)}"><span></span></label></div>`;
-      }).join("");
+      // chiavi statiche (sw_daily, t_sum...): niente _esc da interpolare, così un
+      // escape mancante non può far saltare il pannello.
+      host.innerHTML = rows.map(([k, label, tf]) =>
+        `<div class="row"><span>${label}</span><span style="display:flex;align-items:center;gap:10px">` +
+          (tf ? `<input type="time" data-time="${tf}" style="width:96px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:inherit">` : "") +
+          `<label class="switch"><input type="checkbox" data-nsw="${k}"><span></span></label></span></div>`,
+      ).join("");
+      host.querySelectorAll("input[data-nsw]").forEach((inp) => {
+        inp.dataset.ent = S._field(inp.dataset.nsw);
+        inp.addEventListener("change", () => {
+          const eid = inp.dataset.ent;
+          if (!eid) return;
+          S._call("switch", inp.checked ? "turn_on" : "turn_off", { entity_id: eid });
+        });
+      });
+      host.querySelectorAll("input[data-time]").forEach((inp) => {
+        inp.dataset.ent = S._field(inp.dataset.time);
+        inp.addEventListener("change", () => {
+          const eid = inp.dataset.ent;
+          if (!eid || !inp.value) return;
+          S._call("time", "set_value", { entity_id: eid, time: inp.value + ":00" },
+            "⏰ " + _t("nt_time_saved", "Orario salvato"));
+        });
+      });
     }
-    rows.forEach(([k]) => {
+    rows.forEach(([k, , tf]) => {
       const id = S._field(k);
-      const el = host.querySelector(`[data-nsw="${id}"]`);
+      const el = host.querySelector(`[data-nsw="${k}"]`);
       const st = S._hass.states[id];
       if (el && st && el.getRootNode().activeElement !== el) el.checked = st.state === "on";
+      if (tf) {
+        const ti = host.querySelector(`input[data-time="${tf}"]`);
+        const tid = S._field(tf);
+        const tst = tid ? S._hass.states[tid] : null;
+        if (ti && tst && ti.getRootNode().activeElement !== ti) ti.value = String(tst.state).slice(0, 5);
+      }
     });
   }
-
   _drawAutoToggles(root) {
     const host = root.querySelector('[data-c="autos-created"]');
     if (!host) return;
@@ -4616,12 +4805,15 @@ class UconnectEvCenterPanel extends HTMLElement {
         if (descrizione) payload.descrizione = descrizione;
         const btnCM = this.shadowRoot.querySelector('[data-cmd="add_charge_manual"]');
         if (this._editChargeId) {
-          // la data si manda solo se l'utente l'ha cambiata (altrimenti l'ora originale resta)
-          if (data && data !== this._editChargeData) payload.quando = `${data}T12:00:00`;
+          const orig = this._editWhen || { data: this._editChargeData || "", time: "12:00" };
+          // la data si manda solo se l'utente l'ha cambiata, e CON l'ora originale:
+          // prima veniva forzata mezzogiorno e l'ora di inizio/fine si perdeva
+          if (data && data !== orig.data) payload.quando = `${data}T${orig.time}:00`;
           payload.charge_id = this._editChargeId;
           this._call("uconnect_ev_center", "update_charge", payload, "✏️ Ricarica modificata");
           this._editChargeId = null;
           this._editChargeData = null;
+          this._editWhen = null;
           if (btnCM) btnCM.textContent = "💾 Registra ricarica";
         } else {
           if (data) payload.quando = `${data}T12:00:00`;
@@ -4865,6 +5057,7 @@ class UconnectEvCenterPanel extends HTMLElement {
       if (this._tempChart) this._tempChart.hass = this._hass;
     }
     this._drawSavings(root);
+    this._drawLearn(root);
     // tabelle scadenze (attributo scadenze di prossima_scadenza) — p1 (righe) e p8 (tabella)
     const _sc = this._st(this._sid("prossima_scadenza"));
     const _scRows = (_sc && Array.isArray(_sc.attributes.scadenze) ? _sc.attributes.scadenze : []);
@@ -4985,7 +5178,7 @@ class UconnectEvCenterPanel extends HTMLElement {
       attivo: on ? on.checked : true,
       inizio: (g("inizio") && g("inizio").value) || "23:30",
       fine: (g("fine") && g("fine").value) || "07:00",
-      soc: (g("soc") && parseInt(g("soc").value, 10)) || 80,
+      soc: parseInt((this._hass.states[this._field("n_target")] || {}).state, 10) || 80,
       modo: (g("modo") && g("modo").value) || "cool",
       temperatura: (g("temperatura") && parseInt(g("temperatura").value, 10)) || 21,
       giorni,
@@ -5030,6 +5223,7 @@ class UconnectEvCenterPanel extends HTMLElement {
     if (typeof window.loadCardHelpers !== "function") return;
     try {
       const helpers = await window.loadCardHelpers();
+      if (!box.isConnected) return;   // _build() ha rifatto la DOM durante l'attesa
       const card = helpers.createCardElement({
         type: "map",
         entities: [{ entity: loc }],
@@ -5066,13 +5260,14 @@ class UconnectEvCenterPanel extends HTMLElement {
     if (!box) return;
     const hasApex = typeof customElements !== "undefined" && !!customElements.get("apexcharts-card");
     if (!hasApex) { this._noApexNotice(box); return; }
-    if (this._kmChart) { this._kmChart.hass = this._hass; return; }
+    if (this._kmChart && box.contains(this._kmChart)) { this._kmChart.hass = this._hass; return; }
     // se prima era attivo il fallback nativo, rimuovi la sua intestazione
     box.parentElement && box.parentElement.querySelectorAll("[data-c='bars7-head']")
       .forEach((el) => el.remove());
     if (typeof window.loadCardHelpers !== "function") return;
     try {
       const helpers = await window.loadCardHelpers();
+      if (!box.isConnected) return;   // _build() ha rifatto la DOM durante l'attesa
       const card = helpers.createCardElement({
         type: "custom:apexcharts-card",
         graph_span: "7d",
@@ -5217,7 +5412,7 @@ class UconnectEvCenterPanel extends HTMLElement {
         📦 Per questo grafico installa <b>apexcharts-card</b> da HACS → Frontend.</div>`;
       return;
     }
-    if (this._wbChart) { this._wbChart.hass = this._hass; return; }
+    if (this._wbChart && box.contains(this._wbChart)) { this._wbChart.hass = this._hass; return; }
     if (typeof window.loadCardHelpers !== "function") return;
     // il sensore può essere in W o in kW: se è kW moltiplico per 1000 (altrimenti resta invisibile)
     const _stWb = this._hass.states[ent];
@@ -5607,15 +5802,15 @@ class UconnectEvCenterPanel extends HTMLElement {
     money("t_carb", t.carburante); money("e_ric", e.ricariche);
     money("e_pre", e.ricariche_pre);
     root.querySelectorAll('[data-sv="pre_kwh"]').forEach((el) => { el.textContent = this._fmt(a.pre_kwh || 0, 1); });
-    money("d_carb", (t.carburante || 0) - ((e.ricariche || 0) + (e.ricariche_pre || 0)));
+    money("d_carb", (t.carburante || 0) - (e.ricariche || 0));
     money("t_tag", t.tagliandi); money("e_tag", e.tagliandi);
     money("d_tag", (t.tagliandi || 0) - (e.tagliandi || 0));
     money("t_bollo", t.bollo); money("e_bollo", e.bollo);
     money("d_bollo", (t.bollo || 0) - (e.bollo || 0));
-    money("t_tot", t.totale); money("e_tot", e.totale); money("d_tot", a.differenza);
+    const di = a.da_installazione;
+    money("t_tot", t.totale); money("e_tot", e.totale); money("d_tot", di && di.differenza !== null && di.differenza !== undefined ? di.differenza : a.differenza);
     money("fv_eur", a.fv_eur); money("fv_kwh", a.fv_kwh);
     // confronto "da installazione" (solo dati reali)
-    const di = a.da_installazione;
     money("i_diff", di ? di.differenza : null);
     money("i_term", di ? di.termica : null);
     money("i_ele", di ? di.elettrica : null);
@@ -5629,7 +5824,7 @@ class UconnectEvCenterPanel extends HTMLElement {
         ? "⚠️ Mancano i kWh/€ caricati prima: questo valore è gonfiato (le ricariche fatte prima non sono contate). Compila Configura → Prezzi."
         : "";
     });
-    root.querySelectorAll('[data-sv="km"]').forEach((el) => { el.textContent = this._i(a.km_totali); });
+    root.querySelectorAll('[data-sv="km"]').forEach((el) => { el.textContent = this._i((a.install_odometer === 0 && typeof di !== "undefined" && di) ? di.km : a.km_totali); });
     root.querySelectorAll('[data-sv="prezzo"]').forEach((el) => {
       el.textContent = (a.prezzo_termico === null || a.prezzo_termico === undefined)
         ? "—" : this._fmt(a.prezzo_termico, 2);
@@ -5645,7 +5840,7 @@ class UconnectEvCenterPanel extends HTMLElement {
       bar.innerHTML = row("🔴 Auto termica", t.totale, "#e05555")
         + row("🟢 Auto elettrica", e.totale, "#22c55e")
         + `<div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between">
-             <b>💚 Risparmio</b><b style="color:var(--accent);font-size:19px">${this._fmtMoney(a.differenza, 2)} ${this._moneyUnit()}</b></div>`;
+             <b>💚 Risparmio</b><b style="color:var(--accent);font-size:19px">${this._fmtMoney(di && di.differenza !== null && di.differenza !== undefined ? di.differenza : a.differenza, 2)} ${this._moneyUnit()}</b></div>`;
     }
   }
   _wb_state_txt() {
@@ -5685,7 +5880,55 @@ class UconnectEvCenterPanel extends HTMLElement {
     }
     return out;
   }
-  _drawBars(box, data) {
+
+  _drawLearn(root) {
+    const s = this._st(this._sid("uso_tipico"));
+    const a = s && s.attributes ? s.attributes : {};
+    const sh = this._st(this._sid("shadow_accordo"));
+    const sa = sh && sh.attributes ? sh.attributes : {};
+    const set = (k, v) => root.querySelectorAll(`[data-l="${k}"]`).forEach((el) => { el.textContent = v; });
+    const pct = (k, v) => root.querySelectorAll(`[data-l="${k}"]`).forEach((el) => { el.style.width = Math.max(0, Math.min(100, Number(v) || 0)) + "%"; });
+    const src = String(a.fonte || "reserve");
+    const camp = Number(a.campioni || 0);
+    const attivo = a.notifica_attiva === true;
+    const kwh = Number(a.kwh_mancanti || 0);
+    let stKey = "pronto";
+    if (!attivo) stKey = "disattivo";
+    else if (camp < 3) stKey = "in_apprendimento";
+    else if (kwh > 1) stKey = "da_caricare";
+    set("status", _t("lrn_st_" + stKey, stKey));
+    set("samples", camp + "/3");
+    pct("learnbar", camp / 3 * 100);
+    set("reserve", _t("lrn_reserve", "Riserva km") + ": " + String(this._cfg.reserve_km ?? 50));
+    const week = Array.isArray(a.settimana) ? a.settimana : [];
+    const GIORNI = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
+    const tb = root.querySelector('[data-l="week"]');
+    if (tb) tb.innerHTML = week.map((w) => {
+      const wd = Number(w.weekday || 0);
+      const h = Number(w.departure_hour || 0);
+      const hh = String(Math.floor(h)).padStart(2, "0") + ":" + String(Math.round((h % 1) * 60)).padStart(2, "0");
+      const sTxt = String(w.source || (Number(w.samples || 0) >= 3 ? "learned" : "reserve"));
+      return `<tr><td>${_esc(GIORNI[wd] || wd)}</td><td>${this._fmtDist(w.km_p80 || w.km_median || 0, 0)} ${this._distUnit()}</td><td>${h ? hh : "—"}</td><td>${Number(w.samples || 0)}</td><td><span class="badge">${_esc(_t("lrn_src_" + sTxt, sTxt))}</span></td></tr>`;
+    }).join("") || `<tr><td colspan="5" style="color:var(--muted)">${_t("lrn_nessun_dato", "Nessun dato")}</td></tr>`;
+    set("next", a.partenza_prevista ? String(a.partenza_prevista).slice(5, 16).replace("T", " ") : "—");
+    set("source", _t("lrn_src_" + src, src));
+    set("missing", this._fmt(kwh, 1) + " kWh");
+    set("target", this._fmt(a.target_soc || 0, 0) + "%");
+    const socSt = this._st(this._sid("batteria"));
+    const soc = socSt ? parseFloat(String(socSt.state).replace(",", ".")) : 0;
+    pct("socbar", Number(a.target_soc || 0) ? soc / Number(a.target_soc) * 100 : 0);
+    set("last_evening", a.ultimo_avviso ? String(a.ultimo_avviso).slice(5, 16).replace("T", " ") : "—");
+    set("last_now", a.ultimo_carica_ora ? String(a.ultimo_carica_ora).slice(5, 16).replace("T", " ") : "—");
+    const plug = a.spina;
+    set("plug", _t("lrn_plug_" + (plug === true ? "true" : plug === false ? "false" : "null"), String(plug)));
+    const acc = Number(sh && sh.state !== "unavailable" && sh.state !== "unknown" ? parseFloat(String(sh.state).replace(",", ".")) : 0);
+    set("shadow", this._fmt(acc, 0) + "% · " + Number(sa.giorni || 0) + " gg · " + Number(sa.quarti || 0) + " quarti");
+    pct("shadowbar", acc);
+    set("tile", _t("lrn_st_" + stKey, stKey));
+    set("tile2", a.partenza_prevista ? _t("lrn_next", "Prossima partenza") + ": " + String(a.partenza_prevista).slice(5, 16).replace("T", " ") : "");
+  }
+
+    _drawBars(box, data) {
     if (!box) return;
     const max = Math.max(1, ...data.map((d) => d.km));
     const totKwh = data.reduce((a, d) => a + d.kwh, 0);
@@ -5947,15 +6190,15 @@ class UconnectEvCenterPanel extends HTMLElement {
       return `<tr><td>${this._d(r.data)}${r.ora_inizio ? " · " + r.ora_inizio : ""}${merged ? ' <span title="Ricarica fusa">🔗</span>' : ""}${act}</td>
         <td>${this._esc(r.tipo ?? "—")}${r.zona_tariffa ? ` <span class="dchip" title="${_t("lbl_zona_ricarica", "Zona di ricarica")}">${this._esc(r.zona_tariffa)}</span>` : ""}${r.luogo ? `<br><span style="color:var(--muted);font-size:11px">📍 ${this._esc(r.luogo)}${r.paese ? ", " + this._esc(r.paese) : ""}</span>` : ""}${r.note ? `<br><span style="color:var(--muted);font-size:11px">${this._esc(r.note)}</span>` : ""}</td><td>${dur}</td>
         <td><b>${dsoc}</b></td>
-        <td>${this._fmt(parseFloat(r.kwh ?? r.energia ?? 0), 2)}</td>
-        <td>${this._fmt(parseFloat(r.potenza_media_kw ?? r.kw_medio ?? 0), 2)}</td>
+        <td>${this._fmt(parseFloat(r.kwh ?? r.energia ?? 0), 2)} kWh</td>
+        <td>${this._fmt(parseFloat(r.potenza_media_kw ?? r.kw_medio ?? 0), 2)} kW</td>
         <td>${this._fmt(parseFloat(r.kwh > 0 ? r.costo / r.kwh : NaN), 3)}</td>
         <td><b>${this._fmtMoney(parseFloat(r.costo ?? 0), 2)} ${this._moneyUnit()}</b></td></tr>`;
     });
     if (vis.length) {
       const totKwh = vis.reduce((a, r) => a + (parseFloat(r.kwh ?? r.energia ?? 0) || 0), 0);
       const totCost = vis.reduce((a, r) => a + (parseFloat(r.costo ?? 0) || 0), 0);
-      cells.push(`<tr class="totrow"><td colspan="4" style="color:var(--muted);font-weight:700">TOTALE (${vis.length})</td><td><b>${this._fmt(totKwh, 2)}</b></td><td></td><td></td><td><b>${this._fmtMoney(totCost, 2)} ${this._moneyUnit()}</b></td></tr>`);
+      cells.push(`<tr class="totrow"><td colspan="4" style="color:var(--muted);font-weight:700">TOTALE (${vis.length})</td><td><b>${this._fmt(totKwh, 2)} kWh</b></td><td></td><td></td><td><b>${this._fmtMoney(totCost, 2)} ${this._moneyUnit()}</b></td></tr>`);
     }
     tb.innerHTML = cells.join("") || `<tr><td colspan="8" style="color:var(--muted)">Nessuna ricarica registrata</td></tr>`;
   }
@@ -6109,6 +6352,7 @@ const NAV = [
   ["p4", "🔌", "Ricariche"], ["p12", "🚗", "Veicolo"], ["p11", "🎛️", "Wallbox"], ["p5", "💚", "Salute batteria"],
   ["p6", "🔧", "Manutenzione"], ["p7", "💰", "Risparmi"], ["p8", "⭐", "Extra"],
   ["p9", "🤖", "Automazioni"], ["p10", "⚙️", "Impostazioni"],
+  ["p13", "🚚", "Pronto per partire"],
 ];
 const THEMES = [
   ["ev", "#ffd23f", "⚡ EV Center"],
@@ -6293,8 +6537,8 @@ const PAGES = () => ({
     <div class="card"><h3>${_t("h3_efficienza", "Efficienza")}</h3>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
         <div style="text-align:center"><div class="big" style="font-size:24px;color:var(--accent)" data-f="perc_100km" data-dec="1">—</div><div style="color:var(--muted);font-size:10.5px">% batt./100km</div></div>
-        <div style="text-align:center"><div class="big" style="font-size:24px" data-f="costo_km" data-dec="3">—</div><div style="color:var(--muted);font-size:10.5px">costo/km</div></div>
-        <div style="text-align:center"><div class="big" style="font-size:24px" data-f="costo_100" data-dec="2">—</div><div style="color:var(--muted);font-size:10.5px">costo/100km</div></div>
+        <div style="text-align:center"><div class="big" style="font-size:24px" data-f="costo_km" data-dec="3">—</div><div style="color:var(--muted);font-size:10.5px">€/km</div></div>
+        <div style="text-align:center"><div class="big" style="font-size:24px" data-f="costo_100" data-dec="2">—</div><div style="color:var(--muted);font-size:10.5px">€/100km</div></div>
       </div>
       <div style="margin-top:10px">
         <div class="row"><span>${_t("lbl_viaggio_in_corso", "Viaggio in corso")}</span><b data-f="trip_attivo">—</b></div>
@@ -6662,7 +6906,7 @@ const PAGES = () => ({
       <div class="row"><span>${_t("lbl_attivo", "Attivo")}</span><label class="switch"><input type="checkbox" data-schon="ricarica"><span></span></label></div>
       <div class="row"><span>${_t("lbl_inizio", "Inizio")}</span><input type="time" data-sch="ricarica" data-k="inizio" value="23:30"></div>
       <div class="row"><span>${_t("lbl_fine", "Fine")}</span><input type="time" data-sch="ricarica" data-k="fine" value="07:00"></div>
-      <div class="row"><span>${_t("lbl_soc_obiettivo", "SoC obiettivo %")}</span><input type="number" data-sch="ricarica" data-k="soc" value="80" min="50" max="100" style="width:80px"></div>
+      <div class="row"><span>${_t("lbl_soc_obiettivo", "SoC obiettivo %")}</span><input type="number" data-n="n_target" min="50" max="100" style="width:80px"></div>
       <div class="row" style="flex-wrap:wrap;gap:6px"><span>${_t("lbl_giorni", "Giorni")}</span>
         <span><span class="chip dchip" data-schday="ricarica|mon">Lun</span><span class="chip dchip" data-schday="ricarica|tue">Mar</span><span class="chip dchip" data-schday="ricarica|wed">Mer</span><span class="chip dchip" data-schday="ricarica|thu">Gio</span><span class="chip dchip" data-schday="ricarica|fri">Ven</span><span class="chip dchip" data-schday="ricarica|sat">Sab</span><span class="chip dchip" data-schday="ricarica|sun">Dom</span></span>
       </div>
@@ -6750,9 +6994,9 @@ const PAGES = () => ({
       <div class="inp"><span>${_t("lbl_dist_unit", "Unità distanza")}</span>
         <select data-disp="dist" style="width:150px"><option value="km">km</option><option value="mi">mi</option></select></div>
       <div class="inp"><span>${_t("lbl_currency", "Valuta")}</span>
-        <select data-disp="cur" style="width:150px"><option value="EUR">? EUR</option><option value="GBP">? GBP</option></select></div>
+        <select data-disp="cur" style="width:150px"><option value="EUR">€ EUR</option><option value="GBP">£ GBP</option></select></div>
       <div class="inp"><span>${_t("lbl_fx_gbp", "Tasso EUR→GBP")}</span>
-        <input data-disp="fx" type="number" step="0.0001" min="0.1" max="5" style="width:110px"><span class="u">?/?</span></div>
+        <input data-disp="fx" type="number" step="0.0001" min="0.1" max="5" style="width:110px"><span class="u">£/€</span></div>
       <div class="inp"><span>${_t("lbl_dec_sep", "Separatore decimali")}</span>
         <select data-disp="dec" style="width:150px">
           <option value="locale">${_t("opt_dec_locale", "Locale (lingua)")}</option>
@@ -6891,6 +7135,7 @@ const PAGES = () => ({
       <div class="row"><span>${_t("lbl_tempo_stimato", "Tempo stimato")}</span><b data-f="tempo_ric">—</b></div>
       <div class="row"><span>${_t("lbl_orario_stimato", "Orario stimato")}</span><b data-f="ora_compl">—</b></div>
       <div class="row"><span>${_t("lbl_costo_stimato", "Costo stimato")}</span><b><span data-f="costo_corr" data-dec="2">—</span> €</b></div>
+      <div class="inp"><span>${_t("lbl_obiettivo_ricarica", "Obiettivo ricarica")}</span><input data-n="n_target" style="width:80px"><span class="u">%</span></div>
       <div class="note">${_t("note_stima_verso_il_obiettivo_configurato_con", "Stima verso il % obiettivo configurato. Con auto non in carica mostra l'ultimo stato.")}</div></div></div>
   <div class="card" style="margin-top:16px"><h3>${_t("h3_potenza_wallbox_48_h", "⚡ Potenza wallbox (48 h)")}</h3>
     <div id="wbchart" style="min-height:150px"></div>
@@ -6914,6 +7159,37 @@ const PAGES = () => ({
       <div class="row"><span>${_t("lbl_prelievo_rete", "Prelievo rete")}</span><b><span data-wb="bal_grid">—</span> W</b></div>
       <div class="row"><span>${_t("lbl_ampere_impostati", "Ampere impostati")}</span><b><span data-wb="bal_amps">—</span> A</b></div>
       <div class="note">${_t("note_adatta_gli_ampere_per_tenere_il_prelievo", "Adatta gli ampere per tenere il prelievo da rete ~0. Con <b>Batteria solo senza sole</b> di giorno l'auto va a <b>solare puro</b>; la batteria entra solo quando la rete importa (sera/notte). Sensori in <b>Configura → Fotovoltaico</b>.")}</div></div></div>`,
+  p13: `<h1>${_t("h3_apprendimento", "Pronto per partire")}</h1>
+  <div class="card"><h3>${_t("lrn_status", "Stato")}</h3>
+    <div class="row"><span>${_t("lrn_status", "Stato")}</span><b style="color:var(--accent);font-size:17px" data-l="status">—</b></div>
+    <div class="row"><span>${_t("lrn_samples", "Campioni")}</span><b data-l="samples">—</b></div>
+    <div class="bar" style="margin-top:8px"><i data-l="learnbar" style="width:0%"></i></div>
+    <div style="color:var(--muted);font-size:11.5px;margin-top:6px" data-l="reserve">—</div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>${_t("lrn_week", "Settimana tipica")}</h3>
+      <table style="width:100%"><tr><th>${_t("lrn_week", "Settimana tipica")}</th><th>km</th><th>${_t("lrn_next", "Prossima partenza")}</th><th>${_t("lrn_samples", "Campioni")}</th><th>${_t("lrn_source", "Fonte")}</th></tr>
+      <tbody data-l="week"></tbody></table></div>
+    <div class="card"><h3>${_t("lrn_next", "Prossima partenza")}</h3>
+      <div class="row"><span>${_t("lrn_next", "Prossima partenza")}</span><b data-l="next">—</b></div>
+      <div class="row"><span>${_t("lrn_source", "Fonte")}</span><b data-l="source">—</b></div>
+      <div class="row"><span>${_t("lrn_missing", "kWh mancanti")}</span><b data-l="missing">—</b></div>
+      <div class="row"><span>${_t("lrn_target", "SoC target")}</span><b data-l="target">—</b></div>
+      <div class="bar" style="margin-top:8px"><i data-l="socbar" style="width:0%"></i></div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>${_t("lrn_notify", "Notifiche")}</h3>
+      <div class="row"><span>${_t("lrn_avviso_serale", "Avviso serale")}</span><b data-l="last_evening">—</b></div>
+      <div class="row"><span>${_t("lrn_avviso_carica_ora", "Carica ora")}</span><b data-l="last_now">—</b></div>
+      <div class="row"><span>${_t("lrn_plug_null", "sconosciuta")}</span><b data-l="plug">—</b></div>
+    </div>
+    <div class="card"><h3>${_t("lrn_shadow", "Modalità shadow")}</h3>
+      <div class="row"><span>${_t("lrn_status", "Stato")}</span><b data-l="shadow">—</b></div>
+      <div class="bar" style="margin-top:8px"><i data-l="shadowbar" style="width:0%"></i></div>
+      <div style="color:var(--muted);font-size:11.5px;margin-top:6px">${_t("lrn_only", "Solo avvisi: nessun controllo wallbox")}</div>
+    </div>
+  </div>`,
 });
 
 if (!customElements.get("uconnect-ev-center-panel")) {

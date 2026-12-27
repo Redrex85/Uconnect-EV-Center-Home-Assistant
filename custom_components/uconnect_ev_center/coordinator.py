@@ -104,6 +104,7 @@ DEFAULT_WB_START_W,
     CONF_PLUG_ENTITY,
     CONF_POLL_INTERVAL,
     CONF_PRICE_HOME,
+    CONF_PRICE_HOME_ENTITY,
     ZONE_TIPI,
     TIPI_RICARICA,
     ZONE_FUORI,
@@ -148,6 +149,8 @@ DEFAULT_WB_START_W,
     DEFAULT_ASSICURAZIONE_COSTO,
     DEFAULT_NOTIFY_DAYS,
     DEFAULT_NOTIFY_READY_TIME,
+    DEFAULT_NOTIFY_SCADENZE_TIME,
+    DEFAULT_NOTIFY_SUMMARY_TIME,
     DEFAULT_RESERVE_KM,
     DOMAIN,
     MANUFACTURER,
@@ -160,6 +163,7 @@ DEFAULT_WB_START_W,
     VAMP_RATE_MAX,
     EXPORT_DIR,
 )
+from .costing import final as cost_final, sample as cost_sample
 from .departures import (
     MIN_SAMPLES,
     DayStat,
@@ -408,10 +412,13 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
         self.geocode_enabled = bool(opts.get(CONF_GEOCODE_ENABLED, True))
         self._geocode_lang_done: str | None = None
         self._geocode_busy = False  # ultima lingua geocodificata
-        # --- vampire drain: riferimento per il calo "lento" da fermo --------------
-        self._vamp_prev_batt: float | None = None
-        self._vamp_prev_ts: float | None = None
-        self._vamp_prev_odo: float | None = None
+        # --- vampire drain: riferimento del SoC da FERMO -------------------------
+        # Non si aggiorna a ogni poll: la macchina comunica il livello solo alla
+        # riaccensione, quindi il calo va misurato dall'ultimo SoC noto da fermo
+        # (o dall'ultima variazione) fino alla lettura successiva.
+        self._vamp_ref_batt: float | None = None
+        self._vamp_ref_ts: float | None = None
+        self._vamp_ref_odo: float | None = None
         # --- diagnostica (redatta): esito update, esito rete, contatori geocodifica ---
         self.last_update_ok: bool | None = None
         self.geocode_stats: dict[str, int] = {"ok": 0, "none": 0, "error": 0}
@@ -426,6 +433,7 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
         self.powertrain = str(opts.get(CONF_POWERTRAIN) or "BEV").upper()
         self.target_soc = _f(opts.get(CONF_TARGET_SOC), 80.0)
         self.price_home = _f(opts.get(CONF_PRICE_HOME), 0.25)
+        self.price_home_entity = opts.get(CONF_PRICE_HOME_ENTITY) or ""
         self.price_public = _f(opts.get(CONF_PRICE_PUBLIC), 0.45)
         self.price_solar = _f(opts.get(CONF_PRICE_SOLAR), 0.0)
         self.charging_eff = (_f(opts.get(CONF_CHARGING_EFFICIENCY), DEFAULT_EFFICIENCY) or 90) / 100.0
@@ -633,12 +641,22 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
             # un viaggio non sopravvive al riavvio: evita "in movimento" fantasma
             self.trip.active = False
         self.today_rec = counters.get("today_rec") or {}
+        _vamp_ref = counters.get("vamp_ref") if isinstance(counters.get("vamp_ref"), dict) else {}
+        _vb = _f(_vamp_ref.get("batt"), 0.0)
+        _vts = _f(_vamp_ref.get("ts"), 0.0)
+        if 0 < _vb <= 100 and _vts > 0:
+            self._vamp_ref_batt = _vb
+            self._vamp_ref_ts = _vts
+            self._vamp_ref_odo = _f(_vamp_ref.get("odo"), None)
 
     async def _async_save_on_stop(self, event) -> None:  # noqa: ARG002
         # salvataggio atomico sincrono allo shutdown
         try:
             c: dict[str, Any] = {"cost_total": round(self.cost_total, 4),
-                                 "trip": self.trip.dump(), "today_rec": self.today_rec}
+                                 "trip": self.trip.dump(), "today_rec": self.today_rec,
+                                 "vamp_ref": {"batt": self._vamp_ref_batt,
+                                              "ts": self._vamp_ref_ts,
+                                              "odo": self._vamp_ref_odo}}
             for p in PERIODS:
                 c[f"km_{p}"] = self.km_meters[p].to_dict()
                 c[f"wb_{p}"] = self.wb_meters[p].to_dict()
@@ -667,7 +685,10 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
             self._last_inputs = None
         self._last_save = now
         c: dict[str, Any] = {"cost_total": round(self.cost_total, 4),
-                             "trip": self.trip.dump(), "today_rec": self.today_rec}
+                             "trip": self.trip.dump(), "today_rec": self.today_rec,
+                             "vamp_ref": {"batt": self._vamp_ref_batt,
+                                          "ts": self._vamp_ref_ts,
+                                          "odo": self._vamp_ref_odo}}
         for p in PERIODS:
             c[f"km_{p}"] = self.km_meters[p].to_dict()
             c[f"wb_{p}"] = self.wb_meters[p].to_dict()
@@ -729,6 +750,103 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
         self.price_solar = self._setting_num("price_solar", self._cfg_price_solar)
         self.assicurazione_costo = self._setting_num("assic_costo", self.assicurazione_costo)
         self.trip.capacity_kwh = self._eff_capacity()
+
+    def _vamp_drop(self, battery: float, odometer: float,
+                   now_ts: float) -> tuple[float, float, float] | None:
+        """Calo di SoC da fermo dall'ultimo riferimento (lento e odometro fermo).
+
+        Ritorna (drop, t0, t1) se il calo e' plausibile come vampire drain.
+        Il riferimento non si sposta a ogni poll: la macchina comunica il livello
+        solo alla riaccensione, quindi il calo va misurato sull'intera sosta.
+        """
+        if not (0 < _f(battery) <= 100) or odometer is None:
+            return None
+        ref = self._vamp_ref_batt
+        ref_ts = self._vamp_ref_ts
+        if ref is None or ref_ts is None:
+            return None
+        ref_odo = self._vamp_ref_odo
+        drop = round(ref - _f(battery), 2)
+        same_odo = ref_odo is None or abs(_f(odometer) - _f(ref_odo)) <= 0.05
+        dt_h = max(now_ts - ref_ts, 0.0) / 3600.0
+        if drop > 0 and same_odo and dt_h > 0 and drop / dt_h < VAMP_RATE_MAX:
+            self._vamp_ref_batt = _f(battery)
+            self._vamp_ref_ts = now_ts
+            self._vamp_ref_odo = _f(odometer)
+            return drop, ref_ts, now_ts
+        if drop != 0 or not same_odo:
+            # nuovo valore (o auto ripartita): il riferimento riparte da qui
+            self._vamp_ref_batt = _f(battery)
+            self._vamp_ref_ts = now_ts
+            self._vamp_ref_odo = _f(odometer)
+        return None
+
+    def _add_drain(self, drop: float, t0: float, t1: float, now: datetime) -> None:
+        """Distribuisce il calo di SoC da fermo sui giorni toccati dall'intervallo."""
+        if drop <= 0:
+            return
+        tz = now.tzinfo
+        start = datetime.fromtimestamp(min(t0, t1), tz)
+        end = datetime.fromtimestamp(max(t0, t1), tz)
+        today_key = now.strftime("%Y-%m-%d")
+        total = max((end - start).total_seconds(), 0.0)
+        shares: dict[str, float] = {}
+        if total <= 0:
+            shares[today_key] = drop
+        else:
+            cur = start.date()
+            last = end.date()
+            while cur <= last:
+                day_start = datetime(cur.year, cur.month, cur.day, tzinfo=tz)
+                day_end = day_start + timedelta(days=1)
+                sec = max((min(end, day_end) - max(start, day_start)).total_seconds(), 0.0)
+                if sec > 0:
+                    shares[cur.isoformat()] = drop * sec / total
+                cur += timedelta(days=1)
+        for day, val in shares.items():
+            if val <= 0:
+                continue
+            if day == today_key:
+                self.today_rec["vamp"] = round(_f(self.today_rec.get("vamp")) + val, 2)
+                continue
+            row = next((r for r in self.store.data["daily"]
+                        if str(r.get("data", "")) == day), None)
+            if row is None:
+                row = {"data": day, "km": 0.0, "kwh": 0.0, "pct": 0.0,
+                       "eff": 0.0, "vamp": 0.0, "drain": 0.0}
+                self.store.data["daily"].append(row)
+            base = _f(row.get("vamp"), _f(row.get("drain")))
+            row["vamp"] = round(base + val, 2)
+            row["drain"] = round(row["vamp"], 1)
+
+    def _repair_home_costs(self) -> None:
+        """Ripara una tantum i costi a 0 delle ricariche Casa creati senza pinza rete.
+
+        Il costo campione per campione trattava tutto come fotovoltaico (0 €) se
+        `balance_grid_sensor` non era mappato: le ricariche a casa risultavano
+        gratuite. Con la pinza mappata lo split resta com'e'.
+        """
+        if self.balance_grid_sensor or "number.price_home" not in self.setting_ids:
+            return
+        flags = self.store.data.setdefault("migrations", {})
+        if flags.get("home_split_costs"):
+            return
+        prezzo = self._home_price()
+        if prezzo <= 0:
+            return
+        touched = False
+        for c in self.store.data["charges"]:
+            if (str(c.get("tipo") or "") == "Casa"
+                    and _f(c.get("costo")) <= 0 and _f(c.get("kwh")) > 0
+                    and (_f(c.get("soc_end")) > 0 or _f(c.get("soc_start")) > 0)):
+                c["costo"] = round(_f(c.get("kwh")) * prezzo, 2)
+                touched = True
+        flags["home_split_costs"] = True
+        if touched:
+            self.cost_total = round(
+                sum(_f(c.get("costo")) for c in self.store.data["charges"]), 2)
+            self._last_inputs = None
+        self.persist(force=True)
 
     def _eff_capacity(self) -> float:
         """Capacità EFFETTIVA = capacità nominale × SOH ufficiale (es. 60 × 0,94 = 56,4 kWh).
@@ -834,10 +952,20 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
     def _price_for_zone(self, zone: str) -> float:
         z = (zone or "").lower()
         if z == "home":
-            return self.price_home
+            return self._home_price()
         if self.solar_zone and z == self.solar_zone:
             return self.price_solar
         return self.price_public
+
+    def _home_price(self) -> float:
+        """Prezzo casa: sensore live opzionale, altrimenti valore configurato."""
+        if self.price_home_entity:
+            st = self.hass.states.get(self.price_home_entity)
+            if st is not None and st.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE):
+                v = _f(st.state, -1.0)
+                if 0 <= v <= 10:
+                    return v
+        return self.price_home
 
     # ------------------------------------------------------------ zone di ricarica
     # La logica pura (validazione, distanza, opzioni filtro) sta in zones.py.
@@ -849,7 +977,7 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
         return zones_mod.default_zone(self.zones())
 
     def _zone_price(self, nome: str) -> float:
-        return zones_mod.zone_price(self.zones(), nome, self.price_home)
+        return zones_mod.zone_price(self.zones(), nome, self._home_price())
 
     def _zone_for_session(self, lat: float | None, lon: float | None, location: str) -> str:
         """Zona tariffaria della ricarica che inizia: GPS > a casa > Fuori."""
@@ -991,7 +1119,7 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
                 "kwh": round(r["kwh"], 2),
                 "eff": eff,
                 "km_medio": round(r["km"] / int(r["n"]), 1) if int(r["n"]) else 0.0,
-                "costo": round(r["kwh"] * self.price_home, 2),
+                "costo": round(r["kwh"] * self._home_price(), 2),
             })
         zone_routes.sort(key=lambda z: z["km"], reverse=True)
         valutabili = [z for z in zone_routes if z["eff"] > 0]
@@ -1082,6 +1210,7 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
         plug_ours = self._plug_connected() is not False
 
         self._apply_number_settings()
+        self._repair_home_costs()
 
         # P1-3: early-exit se nulla è cambiato e nessun trip/carica attivi
         _curr_inputs = (
@@ -1096,11 +1225,22 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
             # filtri ricariche: senza, l'early-exit restituiva la lista VECCHIA e
             # il filtro sembrava non funzionare (mese "Ottobre" -> usciva Settembre).
             self._filtri_sig(),
+            # ora corrente: le notifiche a orario (riepilogo, scadenze, avviso
+            # partenza) vivono DOPO l'early-exit. Con l'auto ferma e gli input
+            # identici non giravano mai -> notifiche perse.
+            now.strftime("%Y-%m-%dT%H"),
         )
         if self._last_inputs == _curr_inputs and not self.trip.active and not self.charge_session and self.data:
             # early-exit: MANCAVA persist() -> con auto ferma nessun input cambia,
             # il file restava fermo all'ultimo salvataggio (15 min prima) e un
             # riavvio di HA ripristinava contatori vecchi (14% -> 11%).
+            # La firma qui sopra e' ORARIA, ma gli orari scelti dall'utente sono al
+            # MINUTO: se il primo poll dell'ora cade prima del minuto (23:02 vs
+            # 23:05) l'azione si perdeva per tutta l'ora. Queste due sono
+            # idempotenti (contatori sched_start_*/last_summary), quindi si
+            # rieseguono anche quando il resto del ciclo viene saltato.
+            await self._handle_charge_events({}, self.data, now)
+            await self._check_daily_summary(now)
             self.persist()
             return self.data
         self._last_inputs = _curr_inputs
@@ -1182,6 +1322,9 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
 
         # --- viaggi --------------------------------------------------------------
         now_wall = now.timestamp()
+        # calo da fermo prima di aprire il viaggio: la macchina aggiorna il SoC
+        # quando si riaccende, nello stesso campione in cui parte il viaggio
+        _vamp_credit = self._vamp_drop(battery, odometer, now_wall)
         now_mono = __import__("time").monotonic()
         trip_opened = False
         closed_trip = None
@@ -1195,6 +1338,9 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
                 lon = _st.attributes.get("longitude")
         opened, _ = self.trip.tick(odometer, battery, location, eff_kwh_100, now_wall, now_mono, lat, lon)
         trip_opened = opened
+        if opened and _vamp_credit:
+            # il calo da fermo non e' consumo del viaggio appena iniziato
+            self.trip.battery_start = max(0.0, self.trip.battery_start - _vamp_credit[0])
         # chiusura per zona di partenza: l'auto e' tornata da dove e' partita.
         # Serve perche' il GPS in casa fluttua oltre la soglia di moved_gps (55 m) e
         # tiene sveglio il timeout -> il viaggio restava aperto per sempre.
@@ -1264,6 +1410,10 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
                     # risultava "Casa" e veniva prezzata come tale)
                     "zona_tariffa": _zona,
                     "prezzo": self._zone_price(_zona),
+                    # costo integrato campione per campione: con tariffe dinamiche
+                    # (Octopus/Nord Pool) il prezzo cambia anche dentro la sessione
+                    "cost_accum": 0.0,
+                    "kwh_priced": 0.0,
                     # posizione all'avvio della ricarica (per l'indirizzo, opzionale)
                     "gps": ({"lat": round(lat, 5), "lon": round(lon, 5)}
                             if lat is not None and lon is not None else {}),
@@ -1284,23 +1434,45 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
             # integrale della potenza istantanea: conta i kWh se i contatori wallbox mancano
             _now_ts = time.time()
             _dt_h = max(_now_ts - _f(self.charge_session.get("ts_last"), _now_ts), 0.0) / 3600.0
+            _sample_kwh = wb_power * _dt_h
             self.charge_session["kwh_accum"] = round(
-                _f(self.charge_session.get("kwh_accum")) + wb_power * _dt_h, 4)
+                _f(self.charge_session.get("kwh_accum")) + _sample_kwh, 4)
             self.charge_session["ts_last"] = _now_ts
             # ripartizione per sorgente: la rete copre per prima (si paga), poi la
             # batteria di casa, il resto è fotovoltaico. Solo ricariche a casa.
+            _sample_rete = _sample_kwh  # pubblica o senza sensore rete: si paga tutto
             if str(self.charge_session.get("zone", "")).lower() == "home" and wb_power > 0:
                 _wb_w = wb_power * 1000.0
-                _rete_w = min(_wb_w, max(self._grid_import_w(), 0.0))
-                _non_rete = max(_wb_w - _rete_w, 0.0)
-                _bat_w = min(_non_rete, self._battery_discharge_w())
-                _fv_w = _non_rete - _bat_w
+                _grid_ent = self.balance_grid_sensor
+                _grid_st = self.hass.states.get(_grid_ent) if _grid_ent else None
+                if (_grid_st is not None
+                        and _grid_st.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE)):
+                    _rete_w = min(_wb_w, max(self._grid_import_w(), 0.0))
+                    _non_rete = max(_wb_w - _rete_w, 0.0)
+                    _bat_w = min(_non_rete, self._battery_discharge_w())
+                    _fv_w = _non_rete - _bat_w
+                else:
+                    # senza lettura rete valida si paga tutto (niente FV gratis)
+                    _rete_w, _bat_w, _fv_w = _wb_w, 0.0, 0.0
+                _sample_rete = _rete_w * _dt_h / 1000.0
                 self.charge_session["rete_accum"] = round(
-                    _f(self.charge_session.get("rete_accum")) + _rete_w * _dt_h / 1000.0, 4)
+                    _f(self.charge_session.get("rete_accum")) + _sample_rete, 4)
                 self.charge_session["bat_accum"] = round(
                     _f(self.charge_session.get("bat_accum")) + _bat_w * _dt_h / 1000.0, 4)
                 self.charge_session["fv_accum"] = round(
                     _f(self.charge_session.get("fv_accum")) + _fv_w * _dt_h / 1000.0, 4)
+            # costo integrato: ogni kWh al prezzo del momento in cui è passato
+            _prezzo_ora = self._zone_price(
+                str(self.charge_session.get("zona_tariffa") or self._zone_default()))
+            _costo_acc, _kwh_prezzati = cost_sample(
+                _f(self.charge_session.get("cost_accum")),
+                _f(self.charge_session.get("kwh_priced")),
+                _sample_kwh, _sample_rete, _prezzo_ora, self.price_solar,
+            )
+            self.charge_session["cost_accum"] = round(_costo_acc, 4)
+            self.charge_session["kwh_priced"] = round(_kwh_prezzati, 4)
+            # ultimo prezzo valido: riempie i buchi (poller fermo, auto addormentata)
+            self.charge_session["prezzo"] = _prezzo_ora
             if (time.time() - self.charge_session["start_ts"]) > 26 * 3600:
                 finished_charge = self._finalize_charge(location, battery)
         elif self.charge_session is not None:
@@ -1324,6 +1496,31 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
                 self._charge_idle_since = self._charge_idle_since or time.time()
                 if time.time() - self._charge_idle_since > CHARGE_STOP_CLOSE_S:
                     finished_charge = self._finalize_charge(location, battery)
+
+        # riferimento vampire: si azzera durante guida/ricarica e riparte da fermo
+        # con il SoC effettivo (per l'auto e' l'ultimo valore noto)
+        _parked_now = (not self.trip.active and self.charge_session is None
+                       and not charging)
+        _vamp_reset = bool(trip_opened or closed_trip is not None
+                           or finished_charge is not None)
+        if not _parked_now:
+            self._vamp_ref_batt = None
+            self._vamp_ref_ts = None
+            self._vamp_ref_odo = None
+        elif _vamp_reset or self._vamp_ref_batt is None:
+            _vb = _f(battery) if 0 < _f(battery) <= 100 else 0.0
+            if not _vb and finished_charge is not None:
+                _vb = _f(finished_charge.get("soc_end"))
+            if not _vb and closed_trip is not None:
+                _vb = _f(closed_trip.get("batteria_fine"))
+            if 0 < _vb <= 100:
+                self._vamp_ref_batt = _vb
+                self._vamp_ref_ts = now_wall
+                self._vamp_ref_odo = odometer
+            else:
+                self._vamp_ref_batt = None
+                self._vamp_ref_ts = None
+                self._vamp_ref_odo = None
 
         # copia della sessione nello store: se HA si riavvia a ricarica in corso,
         # il record si chiude al riavvio successivo invece di sparire
@@ -1379,21 +1576,11 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
         kwh_oggi = self._kwh_shown("daily")
         _soc_end = (round(_f(battery), 1) if 0 < _f(battery) <= 100
                     else self.today_rec.get("soc_end"))
-        # vampire drain onesto: conta il calo solo da FERMO VERO (auto non in carica,
-        # nessun viaggio in corso e odometro noto e immobile tra due letture: prima
-        # contava anche la guida lenta e l'odometro ignoto, "oggi 4%, mese 44%").
-        # Il tetto VAMP_RATE_MAX scarta i cali troppo rapidi per essere stand-by.
-        if 0 < _f(battery) <= 100:
-            if (self._vamp_prev_batt is not None and self._vamp_prev_ts is not None
-                    and not charging and not self.trip.active
-                    and odometer is not None and odometer == self._vamp_prev_odo):
-                _dt_h = (time.time() - self._vamp_prev_ts) / 3600.0
-                _drop = self._vamp_prev_batt - _f(battery)
-                if _drop > 0 and 0 < _dt_h <= 24.0 and _drop / _dt_h < VAMP_RATE_MAX:
-                    self.today_rec["vamp"] = round(_f(self.today_rec.get("vamp")) + _drop, 2)
-            self._vamp_prev_batt = _f(battery)
-            self._vamp_prev_ts = time.time()
-            self._vamp_prev_odo = odometer
+        # --- vampire drain: calo LENTO di SoC da fermo, anche differito ----------
+        # Misurato in _vamp_drop sull'intera sosta: la macchina comunica il livello
+        # solo quando si riaccende, quindi il delta arriva in blocco al risveglio.
+        if _vamp_credit:
+            self._add_drain(_vamp_credit[0], _vamp_credit[1], _vamp_credit[2], now)
         _vamp_oggi = round(_f(self.today_rec.get("vamp")), 1)
         self.today_rec.update({
             "km": round(km_oggi, 1),
@@ -1442,12 +1629,8 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
         self._refresh_departures()
 
         # --- stime ricarica ---------------------------------------------------------
-        # target: se la carica programmata è attiva uso il SUO SoC (quello dell'automazione),
-        # altrimenti l'obiettivo generale. Prima erano due valori diversi e la stima sbagliava.
+        # target unico: l'obiettivo generale (number.*_obiettivo_ricarica)
         target = self.target_soc
-        _sc_prog = (self.store.data.get("schedule", {}) or {}).get("ricarica") or {}
-        if _sc_prog.get("attivo") and _sc_prog.get("soc"):
-            target = _f(_sc_prog.get("soc"), target)
         needed_pct = max(target - battery, 0.0)
         needed_kwh = needed_pct * self.capacity / 100.0
         minutes_left = 0
@@ -1622,7 +1805,7 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
             pre_kwh = _f(self.opts.get(CONF_PRE_KWH), 0.0)
             pre_eur = _f(self.opts.get(CONF_PRE_EUR), 0.0)
             if pre_eur <= 0 and pre_kwh > 0:
-                pre_eur = pre_kwh * self.price_home
+                pre_eur = pre_kwh * self._home_price()
             ric_reg = carb_ev  # ricariche registrate dall'integrazione
             savings["pre_kwh"] = round(pre_kwh, 2)
             savings["pre_eur"] = round(pre_eur, 2)
@@ -1665,6 +1848,21 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
                     "elettrica": round(elettrica_i, 2),
                     "differenza": round(termica_i - elettrica_i, 2),
                 }
+                # allinea il confronto "totale" alla baseline install_odo:
+                # 0 = tutti i km (odometro), 10000 = km da 10000 in poi
+                carb_corr = km_i * litri_100 * _prezzo_of(lambda d: True) / 100.0
+                savings["termica_totale"] = round(carb_corr, 2)
+                if "termica" in savings and isinstance(savings["termica"], dict):
+                    savings["termica"]["carburante"] = round(carb_corr, 2)
+                    savings["termica"]["totale"] = round(
+                        carb_corr + _f(savings["termica"].get("tagliandi"))
+                        + _f(savings["termica"].get("bollo")), 2)
+                _e_corr = _f(savings.get("elettrico_totale"))
+                savings["totale"] = round(carb_corr - _e_corr, 2)
+                if "elettrica" in savings and isinstance(savings["elettrica"], dict):
+                    savings["differenza"] = round(
+                        _f(savings["termica"].get("totale")) - _f(savings["elettrica"].get("totale")), 2)
+                savings["netto"] = savings["differenza"]
 
             # --- fotovoltaico: quanto hai risparmiato caricando col sole -----------
             kwh_fv = sum(_charge_split(c)[0] for c in charges)
@@ -1673,7 +1871,7 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
             kwh_pub = sum(_charge_split(c)[3] for c in charges)
             savings["fv_kwh"] = round(kwh_fv, 2)
             # il kWh da FV costa il prezzo FV (spesso 0): risparmio = differenza vs rete casa
-            risparmio_kwh = max(self.price_home - self.price_solar, 0.0)
+            risparmio_kwh = max(self._home_price() - self.price_solar, 0.0)
             savings["fv_eur"] = round(kwh_fv * risparmio_kwh, 2)
             savings["casa_kwh"] = round(kwh_casa, 2)
             savings["batteria_kwh"] = round(kwh_bat, 2)
@@ -2273,7 +2471,12 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
             )
         zona_tariffa = str(s.get("zona_tariffa") or self._zone_for_session(
             None, None, z)) or ZONE_FUORI
-        prezzo_rete = self._zone_price(zona_tariffa)
+        prezzo_rete = _f(s.get("prezzo"), self._zone_price(zona_tariffa))
+        # costo integrato campione per campione: ogni kWh vale il prezzo del momento
+        # in cui è passato. L'energia mai campionata (poller fermo, auto addormentata,
+        # timeout cloud) va all'ultimo prezzo noto invece di sparire.
+        _acc = 0.0 if s.get("plug_ok") is False else _f(s.get("cost_accum"))
+        costo_int = cost_final(_acc, _f(s.get("kwh_priced")), kwh, prezzo_rete)
         # ripartizione per sorgente (solo ricariche a casa con sensore rete mappato)
         src_fv = src_bat = src_rete = 0.0
         _tot_src = _f(s.get("fv_accum")) + _f(s.get("bat_accum")) + _f(s.get("rete_accum"))
@@ -2283,7 +2486,10 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
             src_fv = round(_f(s.get("fv_accum")) * _sc, 2)
             src_bat = round(_f(s.get("bat_accum")) * _sc, 2)
             src_rete = round(max(kwh - src_fv - src_bat, 0.0), 2)
-            # si paga solo la quota prelevata dalla rete; FV e batteria = prezzo FV
+        if costo_int is not None:
+            costo = round(costo_int, 2)
+        elif split_ok:
+            # nessun campione utile: calcolo classico, prezzo letto a fine sessione
             costo = round(src_rete * prezzo_rete
                           + (src_fv + src_bat) * self.price_solar, 2)
         else:
@@ -2427,7 +2633,7 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
         """Costo stimato, fonte ultima ricarica e DOPPIA VERIFICA con il GPS."""
         record["zona_partenza"] = self._zone_label(record.get("zona_partenza", ""))
         record["zona_arrivo"] = self._zone_label(record.get("zona_arrivo", ""))
-        record["costo_stimato"] = round(_f(record.get("kwh_consumati")) * self.price_home, 2)
+        record["costo_stimato"] = round(_f(record.get("kwh_consumati")) * self._home_price(), 2)
         # temperatura esterna all'arrivo: serve al grafico "consumi vs temperatura"
         if record.get("temp_est") is None:
             _t = self._read_temp()
@@ -2977,6 +3183,11 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
             rec["note"] = str(descrizione).strip()
         if durata_min is not None:
             rec["durata_min"] = round(float(durata_min), 1)
+        # la potenza media va ricalcolata anche se cambia solo il kWh (o solo la durata)
+        if kwh is not None or durata_min is not None:
+            _dur = _f(rec.get("durata_min"))
+            if _dur > 0 and _f(rec.get("kwh")) > 0:
+                rec["potenza_media_kw"] = round(_f(rec.get("kwh")) / (_dur / 60), 2)
         # ora_fine = ora_inizio + durata (avvolgendo la mezzanotte)
         dur = _f(rec.get("durata_min"))
         try:
@@ -3141,7 +3352,10 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
         """
         sel: dict = {
             "attivo": bool(attivo), "inizio": str(inizio), "fine": str(fine),
-            "soc": int(soc or 0), "modo": str(modo), "temperatura": int(temperatura or 0),
+            # per la ricarica il SoC resta allineato all'obiettivo generale
+            "soc": (int(round(self._setting_num("target", self.target_soc)))
+                    if tipo == "ricarica" else int(soc or 0)),
+            "modo": str(modo), "temperatura": int(temperatura or 0),
             "giorni": [d for d in (giorni or []) if d in WEEKDAYS],
         }
         self.store.data.setdefault("schedule", {})[tipo] = sel
@@ -3268,7 +3482,16 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
         Gira a ogni ciclo (lo store è la fonte di verità): così HA non può riaccenderle
         al refresh/riavvio/update.
         """
-        saved = self.store.data.get("auto_states") or {}
+        saved = self.store.data.setdefault("auto_states", {})
+        # le automazioni che ricaricano l'integrazione partono SPENTE: un reload
+        # a metà notte/mezzogiorno non deve essere il comportamento di base.
+        seeded = False
+        for st in self.hass.states.async_all("automation"):
+            if "reload" in st.entity_id and st.entity_id not in saved:
+                saved[st.entity_id] = "off"
+                seeded = True
+        if seeded:
+            self.persist(force=True)
         for eid, stt in saved.items():
             if stt not in ("on", "off"):
                 continue
@@ -3315,11 +3538,24 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
             return
         if not self._switch_on("notify_scadenze"):
             return
+        # invio a partire dall'ora scelta (default 00:00 = al primo ciclo dopo mezzanotte)
+        if oggi.strftime("%H:%M") < self._setting_time("notify_scadenze_time",
+                                                       DEFAULT_NOTIFY_SCADENZE_TIME):
+            return
         counters = self.store.data["counters"]
         today_key = oggi.strftime("%Y-%m-%d")
         if counters.get("last_notify") == today_key:
             return
-        vicine = [s for s in scadenze if s["giorni"] <= self.notify_days]
+        def _arrived(s):
+            km = s.get("km")
+            if km is None:
+                return True
+            try:
+                return float(str(km).replace(",", ".")) <= 0
+            except (TypeError, ValueError):
+                return True
+        # non notificare km-scadenze se restano km mancanti, anche se "giorni" stimati e' 0
+        vicine = [s for s in scadenze if s["giorni"] <= self.notify_days and _arrived(s)]
         if not vicine:
             return
         righe = "\n".join(f"• {s['nome']}: {s['data']} (tra {s['giorni']} gg)" for s in vicine)
@@ -3525,10 +3761,11 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
         return True
 
     async def _check_daily_summary(self, oggi: datetime) -> None:
-        """Riepilogo serale (dopo le 21) con km, energia, costo e consumo del giorno."""
+        """Riepilogo giornaliero dall'ora scelta (switch notify_daily): km, energia, costo, consumo."""
         if not self.notify_service or not self._switch_on("notify_daily"):
             return
-        if oggi.hour < 21:
+        if oggi.strftime("%H:%M") < self._setting_time("notify_summary_time",
+                                                       DEFAULT_NOTIFY_SUMMARY_TIME):
             return
         data_oggi = oggi.date().isoformat()
         counters = self.store.data.setdefault("counters", {})
@@ -3541,7 +3778,7 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
         if km <= 0.5 or kwh <= 0:
             return
         cons = round(kwh / km * 100, 2)
-        costo = round(kwh * _f(self.price_home), 2)
+        costo = round(kwh * self._home_price(), 2)
         costo_km = round(costo / km, 3)
         vals = {"km": round(km, 1), "kwh": round(kwh, 2), "costo": costo,
                 "cons": cons, "costkm": costo_km}
@@ -3832,7 +4069,7 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
             "charge_start_time", self.charge_start_time)
         fine = str(sc.get("fine") or "") or self._setting_time(
             "charge_stop_time", self.charge_stop_time)
-        target = _f(sc.get("soc"), 0.0) or self._setting_num("charge_stop_soc", self.charge_stop_soc)
+        target = self.target_soc
         if battery is None or battery >= target:
             return False
         return _in_window(dt_util.now().strftime("%H:%M"), avvio, fine)
@@ -4052,19 +4289,17 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
         hhmm = now.strftime("%H:%M")
 
         mode = self._setting_opt("charge_sched_mode", self.charge_sched_mode)
-        # SoC/orari di stop: quelli dell'AUTOMAZIONE salvata (vista Automazioni) hanno
-        # priorità sui default del wizard — altrimenti l'orario scelto dall'utente si perdeva.
+        # Orari dalla programmazione salvata (vista Automazioni), altrimenti default;
+        # il SoC obiettivo e' SEMPRE quello generale (number.*_obiettivo_ricarica).
         _sc_prog = (self.store.data.get("schedule", {}) or {}).get("ricarica") or {}
         avvio_ora_s = str(_sc_prog.get("inizio") or "") or self._setting_time("charge_start_time", self.charge_start_time)
         stop_ora_s = str(_sc_prog.get("fine") or "") or self._setting_time("charge_stop_time", self.charge_stop_time)
-        stop_soc = self._setting_num("charge_stop_soc", self.charge_stop_soc)
-        stop_target = _f(_sc_prog.get("soc"), 0.0) or stop_soc
+        target = self.target_soc
 
         # AVVIO e FERMO li valuta il coordinatore (niente automazioni scritte in YAML).
         # Il marker per finestra evita di premere il pulsante a ogni poll.
         giorni = [d for d in (_sc_prog.get("giorni") or []) if d in WEEKDAYS]
         oggi_ok = not giorni or WEEKDAYS[now.weekday()] in giorni
-        target = min(stop_soc, stop_target) if mode != "orario" else stop_target
         counters = self.store.data["counters"]
         if mode == "orario":
             in_window = _in_window(hhmm, avvio_ora_s, stop_ora_s)
@@ -4076,7 +4311,7 @@ class UconnectMateCoordinator(DataUpdateCoordinator):
                     self.persist(force=True)
                     _LOGGER.info("Carica programmata: avvio (%s-%s)", avvio_ora_s, stop_ora_s)
             # stop: fuori dalla finestra OPPURE SoC obiettivo raggiunto
-            if charging and (not in_window or battery >= stop_target):
+            if charging and (not in_window or battery >= target):
                 await self._wb_charge(False, battery)
         else:  # percentuale: carica fino al SoC obiettivo, una volta al giorno
             day_key = now.strftime("%Y-%m-%d")

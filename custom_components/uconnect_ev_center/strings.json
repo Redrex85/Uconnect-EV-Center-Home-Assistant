@@ -30,6 +30,8 @@
               "wallbox_session_time_entity": "Tempo sessione wallbox (s/min/h) — opzionale, altrimenti contatore interno",
               "wb_charge_switch": "Avvio carica wallbox (switch o button) — usato da «Avvia carica» e dall'automazione (opzionale)",
               "wb_stop_switch": "Stop carica wallbox (switch o button) — usato da «Ferma carica» (opzionale)",
+              "wallbox_current_entity": "Sensore corrente di carica wallbox (A, opzionale)",
+              "wallbox_voltage_entity": "Sensore tensione di carica wallbox (V, opzionale)",
               "wallbox_temp_entity": "Sensore temperatura wallbox (opzionale)"
             }
           },
@@ -198,6 +200,8 @@
               "wallbox_session_time_entity": "Tempo sessione wallbox (s/min/h) — opzionale, altrimenti contatore interno",
               "wb_charge_switch": "Avvio carica wallbox (switch o button) — usato da «Avvia carica» e dall'automazione (opzionale)",
               "wb_stop_switch": "Stop carica wallbox (switch o button) — usato da «Ferma carica» (opzionale)",
+              "wallbox_current_entity": "Sensore corrente di carica wallbox (A, opzionale)",
+              "wallbox_voltage_entity": "Sensore tensione di carica wallbox (V, opzionale)",
               "wallbox_temp_entity": "Sensore temperatura wallbox (opzionale)"
             }
           },
@@ -250,6 +254,7 @@
               "price_home": "Prezzo energia a casa",
               "price_public": "Prezzo colonnine pubbliche",
               "price_solar": "Costo fotovoltaico (0 = gratis)",
+              "price_home_entity": "Sensore prezzo energia casa (opzionale)",
               "solar_zone": "Nome della zona fotovoltaico/BEB (vuoto = nessuna)",
               "pre_kwh": "kWh caricati PRIMA di usare l'integrazione (per il calcolo dei risparmi)",
               "pre_eur": "€ già spesi in ricariche prima dell'integrazione (ha priorità sui kWh)"
@@ -482,6 +487,8 @@
               "wallbox_session_time_entity": "Tempo sessione wallbox (s/min/h) — opzionale, altrimenti contatore interno",
               "wb_charge_switch": "Avvio carica wallbox (switch o button) — usato da «Avvia carica» e dall'automazione (opzionale)",
               "wb_stop_switch": "Stop carica wallbox (switch o button) — usato da «Ferma carica» (opzionale)",
+              "wallbox_current_entity": "Sensore corrente di carica wallbox (A, opzionale)",
+              "wallbox_voltage_entity": "Sensore tensione di carica wallbox (V, opzionale)",
               "wallbox_temp_entity": "Sensore temperatura wallbox (opzionale)"
             }
           },
@@ -534,6 +541,7 @@
               "price_home": "Prezzo energia a casa",
               "price_public": "Prezzo colonnine pubbliche",
               "price_solar": "Costo fotovoltaico (0 = gratis)",
+              "price_home_entity": "Sensore prezzo energia casa (opzionale)",
               "solar_zone": "Nome della zona fotovoltaico/BEB (vuoto = nessuna)",
               "pre_kwh": "kWh caricati PRIMA di usare l'integrazione (per il calcolo dei risparmi)",
               "pre_eur": "€ già spesi in ricariche prima dell'integrazione (ha priorità sui kWh)"
