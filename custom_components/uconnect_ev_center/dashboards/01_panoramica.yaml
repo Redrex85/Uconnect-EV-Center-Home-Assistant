@@ -1,8 +1,8 @@
 # ============================================================
 #  UCONNECT EV CENTER — PANORAMICA
 # ============================================================
-# Richiede la CARD DEDICATA (servita dall'integrazione, risorsa registrata
-# in automatico): se manca, registrala una volta sola:
+# Richiede la CARD DEDICATA, servita e registrata dall'integrazione.
+# Solo se manca fra le risorse, aggiungila a mano:
 #   Impostazioni → Dashboard → ⋮ → Risorse → +
 #   URL: /uconnect_ev_center/www/uconnect-ev-center-card.js   (Javascript)
 # Card opzionali per i grafici (HACS → Frontend):

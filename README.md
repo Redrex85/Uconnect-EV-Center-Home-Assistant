@@ -52,7 +52,7 @@ L'integrazione **Uconnect** ti dà i numeri grezzi (% batteria, autonomia, odome
 | 🖼️ **Installazione guidata** | Scelta del **modello** (imposta la foto dell'auto) e **dashboard creata automaticamente** nella barra laterale con tutte le 10+ viste già configurate |
 | 📱 **Vista Mobile** | Pagina compatta pensata per il telefono; tutte le altre viste si adattano comunque allo schermo |
 | 🛣️ **Viaggi verificati** | Doppia verifica all'arrivo: chiusura immediata se colleghi la carica + **coordinate GPS reali** salvate per ogni viaggio |
-| 📈 **Pagina Extra** | 8 grafici di analisi: trend mensile kWh/100km, efficienza per zona, **vampire drain + costo €/mese + prezzo €/kWh su una riga**, risparmio vs termica, orario di partenza, **range reale vs dichiarato (nel box Top & Stop)** |
+| 📈 **Analisi consumi** | Consumo di ogni viaggio rispetto alla temperatura, medie per temperatura, stagione, mese e zona, viaggio migliore e peggiore del mese, orari di partenza. Consumo da fermo e autonomia reale sono in Salute batteria, costo e prezzo mensili in Ricariche |
 | 📍 **Cronologia posizione** | Timeline dei cambi di zona (In casa / Lavoro / Non disponibile) con orario, dentro il pannello |
 | 🚗 **Vista Veicolo (Uconnect)** | Pagina dedicata ai dati dell'auto: stato (accensione, EV in movimento, portiere, finestrini, baule, antifurto SVLA), pneumatici (pressioni + avvisi), batteria 12V, ricarica (tipo colonnina, tempo L1/L2/L3, batteria stimata, programmazioni), termico (carburante, tipo, autonomia, olio), diagnostica/service e **comandi rapidi** (precondiziona, HVAC, comfort, avvia carica, deep refresh, aggiorna posizione, luci, luci+clacson, blocco porte) |
 
@@ -60,7 +60,7 @@ Tutto è calcolato **localmente nel tuo Home Assistant** e salvato in `.storage`
 
 ## 🖼️ Anteprima
 
-*Clicca su una schermata per ingrandirla.*
+*Clicca su una schermata per ingrandirla. I dati sono di esempio.*
 
 <table>
   <tr>
@@ -75,7 +75,7 @@ Tutto è calcolato **localmente nel tuo Home Assistant** e salvato in `.storage`
   </tr>
   <tr>
     <td width="33%"><a href="docs/screenshots/it/manutenzione.png"><img src="docs/screenshots/it/manutenzione.png" width="100%" alt="Manutenzione"></a></td>
-    <td width="33%"><a href="docs/screenshots/it/extra.png"><img src="docs/screenshots/it/extra.png" width="100%" alt="Extra"></a></td>
+    <td width="33%"><a href="docs/screenshots/it/extra.png"><img src="docs/screenshots/it/extra.png" width="100%" alt="Analisi consumi"></a></td>
     <td width="33%"><a href="docs/screenshots/it/wallbox.png"><img src="docs/screenshots/it/wallbox.png" width="100%" alt="Wallbox"></a></td>
   </tr>
 </table>
@@ -202,6 +202,24 @@ Con il profilo **Enterprise** mappa il **sensore rete** (e, se hai la batteria d
 
 ⛽ **Prezzo carburante (Italia)** — per il confronto con l'auto termica scegli un sensore nel campo *Sensore prezzo diesel €/l* (sezione **Confronto carburante**). In Italia usa l'integrazione HACS **[Fuel Prices Italy](https://github.com/nuggetz/ha-fuel-prices-ita)** (open data **MIMIT**, **senza API key**): crea sensori come `sensor.fuel_prices_italy_diesel_self_service_avg` (media) o `..._min` (minimo) — selezionalo lì. Il prezzo viene salvato **giorno per giorno** e il confronto usa la **media pesata sui km**.
 
+### 🧠 Carica intelligente
+
+In *Automazioni* trovi la **Carica intelligente**. Dai viaggi già registrati impara a che ora parti e quanta energia serve, poi sceglie quando caricare entro la partenza. Il select *Modalità Carica Intelligente* ha tre valori:
+
+- **Prova** (quella iniziale): calcola il piano e lo confronta con le ricariche vere, **senza comandare niente**.
+- **Attiva**: avvia e ferma la wallbox al posto del programma a orario. Servono i comandi di avvio e stop in *Configura → Wallbox*. I limiti GSE hanno sempre la precedenza.
+- **Spenta**.
+
+Si carica almeno fino alla *Carica Minima Intelligente* (50%) e al massimo fino all'*Obiettivo Ricarica*. Finché le partenze non sono state imparate vale il programma a orario.
+
+**Prezzi.** In *Configura → Impostazioni → Prezzi* puoi indicare, in ordine di precedenza:
+
+1. una o più entità con i **prezzi delle prossime ore**: Nord Pool, Tibber, Octopus Energy (le due entità `event` *current day rates* e *next day rates*, da attivare in quella integrazione), ENTSO-e, EPEX Spot, Prezzi PUN Mensili o un sensore con un elenco simile negli attributi;
+2. i prezzi delle **fasce italiane F1, F2 e F3** (con la bioraria: stesso prezzo per F2 e F3). Servono tutti e tre. Valgono anche per il costo delle ricariche, se non c'è un sensore del prezzo;
+3. altrimenti vale il prezzo unico e si preferiscono le ore del programma a orario.
+
+**Notifiche con pulsanti.** Con un servizio `notify.mobile_app_…` gli avvisi di partenza, di batteria bassa e il piano della sera hanno i pulsanti *Carica ora*, *Salta stanotte* e *Porta al 100%*. Funzionano in ogni modalità, anche con la carica intelligente spenta.
+
 ## 📈 Cosa crea
 
 Oltre **90 entità** sul dispositivo *"Uconnect EV Center"* (prefisso = nome scelto):
@@ -211,17 +229,17 @@ Sensori      Km G/S/M/A (+last_period) · Energia Caricata G/S/M/A/Tot · Costo 
              Km per kWh · kWh/100km · Costo/km · Costo/100km · kWh Totali · %/100km
              Batteria kWh · % Caricata/Scaricata Oggi · Energia Batteria (periodi)
              Tempo/Completamento/Costo Ricarica · Tipo Ricarica · Ultima Ricarica · Ricariche
-             Trip Attivo · Km/Durata Trip · Ultimo Trip (con GPS e verifica) · Viaggi Oggi
+             Trip Attivo · Km/Durata Trip · Ultimo Trip (con verifica) · Viaggi Oggi
              Statistiche Viaggi (7/30/90/totale) · Archivio · Percorrenza · Report Generale
              Efficienza Ricarica · Perdite · Energia Batteria Ultima Ricarica · kWh per 1%
              SOH Stimato · Risparmi (termica/tagliandi/bollo/netto) · CO2 · Tagliandi
              Vampire Drain · Consumo per Zona · Scadenze · Viaggio Top/Stop · FV Mese
-Binary       In Carica · Wallbox in Carica
+Binary       In Carica · Wallbox in Carica · Problema Aggiornamento
 Switch       Notifica Avvio/Fine Ricarica · Promemoria Batteria Bassa · Carica Programmata
 Number       Costo Casa/Colonnina/FV · Capacità · Obiettivo Ricarica · SOH Ufficiale
              Costo Assicurazione · % Promemoria · % Avvio/Stop Carica
 Time         Promemoria Inizio/Fine · Carica Orario Avvio/Stop
-Select       Filtro Tipo/Periodo/Anno Ricariche
+Select       Filtro Tipo/Periodo/Anno Ricariche · Modalità Carica Intelligente
 Pulsanti     Chiudi Viaggio · Esporta CSV · Reset Km/Energia/Costi
 ```
 
@@ -240,6 +258,7 @@ Alla configurazione viene creata **da sola** la dashboard laterale con tutte le 
 | Manutenzione | Tagliandi (km o data) + Assicurazione (rinnovi, costo) |
 | Risparmi | Carburante, tagliandi (termica 450 € − reale), bollo, netto, FV |
 | Extra | Vampire drain, rotte, meteo, CO₂, scadenze, top&stop, Energy Dashboard |
+| Analisi consumi | Consumo per temperatura, stagione, mese e zona, viaggio migliore e peggiore, orari di partenza |
 | Automazioni | Notifiche native on/off, % e orari della programmazione, testi notifiche |
 | Impostazioni | Prezzi, batteria, reset, export |
 | Mobile | Vista compatta per il telefono |
@@ -251,9 +270,13 @@ Foto dell'auto: scelta dal modello nel wizard o personale in `/uconnect_ev_cente
 
 > Se la tua auto non si chiama "Uconnect", sostituisci `sensor.uconnect_` con il prefisso giusto.
 
+- I nomi di vie e città dei viaggi (reverse geocoding OpenStreetMap) seguono la lingua di Home Assistant. La ricerca è spenta finché non la attivi in Configura, sezione «Avanzate» → «Via e paese in viaggi e ricariche» (se era già salvata attiva, resta attiva).
+
 In [`examples/automazioni_esempio.yaml`](examples/automazioni_esempio.yaml) trovi due automazioni facoltative (riassunto serale, aggiornamento posizione): l'integrazione non scrive mai in `automations.yaml`.
 
 ## 🛠️ Servizi
+
+> Con **più auto** aggiungi `entry_id` a ogni chiamata (nella schermata Azioni è il campo «Auto»): senza, la chiamata viene rifiutata. `reset_counters`, `delete_charge`, `delete_trip`, `delete_maintenance`, `export_data`, `export_trips_csv`, `import_data`, `set_notify_texts`, `create_dashboard` e `set_auto_state` sono **riservati agli amministratori**, come i pulsanti Esporta CSV e Reset. Le date sono `AAAA-MM-GG`.
 
 ```yaml
 # Chiude subito il viaggio in corso
@@ -267,7 +290,7 @@ data: { scope: km }
 service: uconnect_ev_center.add_manual_charge
 data: { kwh: 24.8, costo: 11.90, tipo: Pubblica }
 
-# Esporta tutti i viaggi in CSV (config/uconnect_ev_center_export/)
+# Esporta viaggi e ricariche in due CSV (config/uconnect_ev_center_export/)
 service: uconnect_ev_center.export_trips_csv
 
 # (Ri)crea la dashboard laterale con tutte le viste
@@ -292,11 +315,15 @@ data: { zones: [{ nome: Casa, prezzo: 0.25 }, { nome: "B&B", prezzo: 0.40, lat: 
 service: uconnect_ev_center.add_maintenance
 data: { data: "2026-08-20", km: 68718, costo: 85, tipo: "Tagliando" }
 service: uconnect_ev_center.renew_insurance
-data: { mesi: 12 }
+data: { mesi: 12 }   # dalla scadenza se è futura, altrimenti da oggi
+
+# Forza la ricarica (azione: ora | salta | pieno | annulla), come i pulsanti delle notifiche
+service: uconnect_ev_center.smart_action
+data: { azione: ora }
 
 # Scadenze e tagliando
 service: uconnect_ev_center.set_scadenza
-data: { nome: bollo, data: "2026-10-12" }
+data: { nome: bollo, data: "10-12" }   # MM-GG = ogni anno; AAAA-MM-GG = una sola scadenza
 service: uconnect_ev_center.set_tagliando
 data: { mode: km, valore: "71218" }
 ```
@@ -313,9 +340,9 @@ data: { mode: km, valore: "71218" }
 
 **Ho aggiunto l'integrazione ma i sensori non compaiono.** A volte serve **riavviare Home Assistant** dopo la creazione dell'entry, perché l'integrazione carichi tutte le piattaforme (sensori, switch, select, time). Riavvia e ricontrolla.
 
-**Posso avere due auto?** Sì: aggiungi una seconda istanza dell'integrazione con un altro nome.
+**Posso avere due auto?** Sì: aggiungi una seconda istanza dell'integrazione con un altro nome. Nelle chiamate ai servizi indica poi `entry_id`.
 
-**Dove sono i miei dati?** In `.storage/uconnect_ev_center.<entry_id>` — restano tuoi, nessun invio esterno.
+**Dove sono i miei dati?** In `.storage/uconnect_ev_center.<entry_id>` — restano tuoi. L'unico invio esterno fatto dall'integrazione è la ricerca di via e paese su OpenStreetMap, se attivata.
 
 Hai un'idea? Apri una issue!
 
@@ -370,14 +397,14 @@ The **Uconnect** integration gives you the raw numbers (battery %, range, odomet
 | 🖼️ **Guided setup** | Car **model** selection (sets the car photo) and **auto-created dashboard** in the sidebar with all 10+ views ready |
 | 📱 **Mobile view** | Compact phone layout; every other view adapts to small screens too |
 | 🛣️ **Verified trips** | Double check on arrival: instant close when you plug in + **real GPS coordinates** saved for every trip |
-| 📈 **Extra page** | 8 analysis charts: monthly kWh/100km trend, efficiency per zone, weekly vampire drain, **monthly charge cost**, **average €/kWh**, savings vs combustion, departure time, **real vs declared range (in the Top & Stop box)** |
+| 📈 **Consumption analysis** | Consumption of every trip against temperature, averages by temperature, season, month and zone, best and worst trip of the month, departure times. Standby drain and real range are in Battery health, monthly cost and price in Charges |
 | 📍 **Position history** | Timeline of zone changes (Home / Work / Unavailable) with times, inside the panel |
 
 Everything is computed **locally in your Home Assistant** and saved to `.storage` (persistent across restarts). No pyscript, no YAML packages, no utility_meter to wire by hand.
 
 ### Preview
 
-*Click a screenshot to enlarge it.*
+*Click a screenshot to enlarge it. Sample data.*
 
 <table>
   <tr>
@@ -392,7 +419,7 @@ Everything is computed **locally in your Home Assistant** and saved to `.storage
   </tr>
   <tr>
     <td width="33%"><a href="docs/screenshots/en/maintenance.png"><img src="docs/screenshots/en/maintenance.png" width="100%" alt="Maintenance"></a></td>
-    <td width="33%"><a href="docs/screenshots/en/extra.png"><img src="docs/screenshots/en/extra.png" width="100%" alt="Extra"></a></td>
+    <td width="33%"><a href="docs/screenshots/en/extra.png"><img src="docs/screenshots/en/extra.png" width="100%" alt="Consumption analysis"></a></td>
     <td width="33%"><a href="docs/screenshots/en/wallbox.png"><img src="docs/screenshots/en/wallbox.png" width="100%" alt="Wallbox"></a></td>
   </tr>
 </table>
@@ -516,6 +543,25 @@ With the **Enterprise** profile, map the **grid sensor** (and, if you have a hom
 - **Shadow mode**: logs every 15 minutes the intended decision (charge/pause/none) vs reality, without controlling anything. `shadow_accordo` sensor (%) with `giorni`, `quarti`, `pronti` (?80% over ?7 days). Validation before any future automation.
 - **First 2-3 weeks**: with few samples (<3) only the reserve applies; it may not alert ? intentional, not a bug.
 - **Privacy**: all local, no telemetry, no external calls.
+
+### 🧠 Smart charging
+
+In *Automations* you will find **Smart charging**. It learns from your recorded trips when you leave and how much energy you need, then chooses when to charge before the departure. The *Smart Charging Mode* select has three values:
+
+- **Trial** (the initial one): works out the plan and compares it with real charges, **without controlling anything**.
+- **Active**: starts and stops the wallbox instead of the time schedule. It needs the start and stop commands in *Configure → Wallbox*. GSE limits always come first.
+- **Off**.
+
+It charges at least up to *Smart Charging Minimum* (50%) and at most up to the *Charge Target*. Until departures have been learned, the time schedule applies.
+
+**Prices.** In *Configure → Settings → Prices* you can set, in order of precedence:
+
+1. one or more entities with the **prices of the coming hours**: Nord Pool, Tibber, Octopus Energy (the two `event` entities *current day rates* and *next day rates*, to be enabled in that integration), ENTSO-e, EPEX Spot, Prezzi PUN Mensili, or a sensor with a similar list in its attributes;
+2. the prices of the **Italian F1, F2 and F3 bands** (two-band tariff: same price for F2 and F3). All three are needed. They also apply to the cost of charges when there is no price sensor;
+3. otherwise the single price applies and the hours of the time schedule are preferred.
+
+**Notifications with buttons.** With a `notify.mobile_app_…` service, the departure and low battery alerts and the evening plan carry the buttons *Charge now*, *Skip tonight* and *Charge to 100%*. They work in every mode, even with smart charging off.
+
 ### What it creates
 
 Over **90 entities** on the *"Uconnect EV Center"* device (prefix = the name you chose):
@@ -525,17 +571,17 @@ Sensors    Km D/W/M/Y (+last_period) · Energy Charged D/W/M/Y/Total · Charge C
            Km per kWh · kWh/100km · Cost/km · Cost/100km · Total kWh · %/100km
            Battery kWh · % Charged/Discharged Today · Battery Energy (periods)
            Charge Time/Completion/Cost · Charge Type · Last Charge · Charges
-           Active Trip · Trip Km/Duration · Last Trip (with GPS and check) · Trips Today
+           Active Trip · Trip Km/Duration · Last Trip (with check) · Trips Today
            Trip Statistics (7/30/90/all) · Archive · Mileage · General Report
            Charge Efficiency · Losses · Last Charge Battery Energy · kWh per 1%
            Estimated SOH · Savings (fuel/service/road tax/net) · CO2 · Services
            Vampire Drain · Consumption per Zone · Deadlines · Top/Stop Trip · Solar Month
-Binary     Charging · Wallbox Charging
+Binary     Charging · Wallbox Charging · Update Problem
 Switch     Charge Start/Finish Notification · Low Battery Reminder · Scheduled Charging
 Number     Home/Public/Solar Price · Capacity · Charge Target · Official SOH
            Insurance Cost · Reminder % · Start/Stop Charge %
 Time       Reminder Start/End · Scheduled Charge Start/Stop
-Select     Charge Type/Period/Year Filter
+Select     Charge Type/Period/Year Filter · Smart Charging Mode
 Buttons    Close Trip · Export CSV · Reset Km/Energy/Costs
 ```
 
@@ -553,7 +599,7 @@ On setup the sidebar dashboard is **created for you** with every view
 | Battery health | Official SOH (inline) and estimated, grid/battery/lost |
 | Maintenance | Services (km or date) + Insurance (renewals, cost) |
 | Savings | Fuel, services (combustion 450 € − actual), road tax, net, solar |
-| Extra | Vampire drain, routes, weather, CO₂, deadlines, top&stop, Energy Dashboard |
+| Consumption analysis | Consumption by temperature, season, month and zone, best and worst trip, departure times |
 | Automations | Switches + % and times of the built-in automations |
 | Settings | Prices, battery, reset, export |
 | Mobile | Compact phone view |
@@ -563,11 +609,15 @@ Optional custom cards (HACS → Frontend), used **only** by the YAML dashboards 
 The side panel (`uconnect-ev-center-panel.js`) **doesn't need them**: it draws everything itself.
 Car photo: chosen from the model in the wizard or personal, in `/uconnect_ev_center/images/<modello>.png`.
 
+- Street and city names of your trips (OpenStreetMap reverse geocoding) follow the Home Assistant language. The lookup is off until you enable it in Configure, "Advanced" section → "Street and country in trips and charges" (if it was already saved as enabled, it stays enabled).
+
 > If your car isn't called "Uconnect", replace `sensor.uconnect_` with the right prefix.
 
 [`examples/automazioni_esempio.yaml`](examples/automazioni_esempio.yaml) has two optional automations (evening summary, position refresh): the integration never writes to `automations.yaml`.
 
 ### Services
+
+> With **several cars** add `entry_id` to every call (the "Car" field in the Actions screen): without it the call is rejected. `reset_counters`, `delete_charge`, `delete_trip`, `delete_maintenance`, `export_data`, `export_trips_csv`, `import_data`, `set_notify_texts`, `create_dashboard` and `set_auto_state` are **administrator-only**, as are the Export CSV and Reset buttons. Dates are `YYYY-MM-DD`.
 
 ```yaml
 # Closes the current trip immediately
@@ -581,7 +631,7 @@ data: { scope: km }
 service: uconnect_ev_center.add_manual_charge
 data: { kwh: 24.8, costo: 11.90, tipo: Pubblica }
 
-# Exports all trips to CSV (config/uconnect_ev_center_export/)
+# Exports trips and charges to two CSV files (config/uconnect_ev_center_export/)
 service: uconnect_ev_center.export_trips_csv
 
 # (Re)creates the side dashboard with all views
@@ -592,7 +642,8 @@ service: uconnect_ev_center.set_notify_texts
 data: { texts: { charge_title: "Charging complete", low_title: "Low battery" } }
 
 # Full backup: one JSON with trips, charges, history and counters
-# (config/uconnect_ev_center_export/), and restore (admin only, .json in that folder)
+# (config/uconnect_ev_center_export/), and restore (admin only: replaces the car's data with
+# no merge, a backup is saved first; .json in that folder)
 service: uconnect_ev_center.export_data
 service: uconnect_ev_center.import_data
 data: { path: /config/uconnect_ev_center_export/uconnect_ev_center_data_20260101_120000.json }
@@ -606,11 +657,15 @@ data: { zones: [{ nome: Home, prezzo: 0.25 }, { nome: "B&B", prezzo: 0.40, lat: 
 service: uconnect_ev_center.add_maintenance
 data: { data: "2026-08-20", km: 68718, costo: 85, tipo: "Service" }
 service: uconnect_ev_center.renew_insurance
-data: { mesi: 12 }
+data: { mesi: 12 }   # from the expiry date if it is in the future, otherwise from today
+
+# Override charging (azione: ora = now | salta = skip tonight | pieno = to 100% | annulla = undo)
+service: uconnect_ev_center.smart_action
+data: { azione: ora }
 
 # Deadlines and service
 service: uconnect_ev_center.set_scadenza
-data: { nome: bollo, data: "2026-10-12" }
+data: { nome: bollo, data: "10-12" }   # MM-DD = every year; YYYY-MM-DD = one-off deadline
 service: uconnect_ev_center.set_tagliando
 data: { mode: km, valore: "71218" }
 ```
@@ -627,9 +682,9 @@ data: { mode: km, valore: "71218" }
 
 **I added the integration but no sensors appear.** Sometimes you need to **restart Home Assistant** after creating the entry so the integration loads all platforms (sensors, switches, select, time). Restart and check again.
 
-**Can I have two cars?** Yes: add a second instance of the integration with a different name.
+**Can I have two cars?** Yes: add a second instance of the integration with a different name. Then pass `entry_id` in service calls.
 
-**Where is my data?** In `.storage/uconnect_ev_center.<entry_id>` — it stays yours, nothing is sent anywhere.
+**Where is my data?** In `.storage/uconnect_ev_center.<entry_id>` — it stays yours. The only external request made by the integration is the OpenStreetMap street/country lookup, if enabled.
 
 Got an idea? Open an issue!
 
@@ -682,16 +737,16 @@ L'intégration **Uconnect** donne les chiffres bruts (% batterie, autonomie, odo
 - **Liste de recharges filtrable** : filtres par type et période (semaine/mois/année/tout) avec **totaux automatiques** de kWh et €
 - **Vue mobile** : page compacte pensée pour le téléphone ; les autres vues s'adaptent aussi
 - **Trajets vérifiés** : double contrôle à l'arrivée : clôture immédiate si vous branchez la charge + **coordonnées GPS réelles** enregistrées pour chaque trajet
-- **Page Extra** : 8 graphiques d'analyse : tendance mensuelle kWh/100 km, efficacité par zone, vampire drain hebdomadaire, **coût mensuel des recharges**, **prix moyen €/kWh**, économies vs thermique, heure de départ, **autonomie réelle vs déclarée (dans le encadré Top & Stop)**
+- **Analyse de consommation** : consommation de chaque trajet selon la température, moyennes par température, saison, mois et zone, meilleur et pire trajet du mois, heures de départ. La consommation à l'arrêt et l'autonomie réelle sont dans Santé batterie, le coût et le prix mensuels dans Recharges
 - **Historique de position** : chronologie des changements de zone (Maison / Travail / Indisponible) avec horaires, dans le panneau
 
 Tout est calculé **localement dans votre Home Assistant** et sauvegardé dans `.storage`
 (persistant entre les redémarrages). Aucun pyscript, aucune YAML package, aucun
-utility_meter à configurer à la main. Aucun envoi externe.
+utility_meter à configurer à la main.
 
 ## 🖼️ Aperçu
 
-*Cliquez sur une capture pour l'agrandir.*
+*Cliquez sur une capture pour l'agrandir. Données d'exemple.*
 
 <table>
   <tr>
@@ -706,7 +761,7 @@ utility_meter à configurer à la main. Aucun envoi externe.
   </tr>
   <tr>
     <td width="33%"><a href="docs/screenshots/it/manutenzione.png"><img src="docs/screenshots/it/manutenzione.png" width="100%" alt="Manutenzione"></a></td>
-    <td width="33%"><a href="docs/screenshots/it/extra.png"><img src="docs/screenshots/it/extra.png" width="100%" alt="Extra"></a></td>
+    <td width="33%"><a href="docs/screenshots/it/extra.png"><img src="docs/screenshots/it/extra.png" width="100%" alt="Analisi consumi"></a></td>
     <td width="33%"><a href="docs/screenshots/it/wallbox.png"><img src="docs/screenshots/it/wallbox.png" width="100%" alt="Wallbox"></a></td>
   </tr>
 </table>
@@ -831,12 +886,12 @@ Capteurs   Km J/S/M/A (+last_period) · Énergie rechargée J/S/M/A/Total · Co�
            Km par kWh · kWh/100km · Coût/km · Coût/100km · kWh total · %/100km
            kWh batterie · % Rechargé/Déchargé aujourd'hui · Énergie batterie (périodes)
            Temps/Fin/Cost recharge · Type recharge · Dernière recharge · Recharges
-           Trajet actif · Km/durée trajet · Dernier trajet (avec GPS et contrôle) · Trajets du jour
+           Trajet actif · Km/durée trajet · Dernier trajet (avec contrôle) · Trajets du jour
            Statistiques trajets (7/30/90/total) · Archive · Kilométrage · Rapport général
            Efficacité recharge · Pertes · Énergie batterie dernière recharge · kWh par 1%
            SOH estimé · Économies (thermique/entretien/taxe/net) · CO2 · Révisions
            Vampire Drain · Consommation par zone · Échéances · Trajet Top/Stop · PV mois
-Binaire    En charge · Wallbox en charge
+Binaire    En charge · Wallbox en charge · Problème de mise à jour
 Interrupt. Notification début/fin recharge · Rappel batterie faible · Charge programmée
 Number     Prix maison/borne PV · Capacité · Cible recharge · SOH officiel
            Coût assurance · % rappel · % début/stop charge
@@ -859,7 +914,7 @@ Boutons    Clôturer trajet · Export CSV · Reset Km/énergie/coûts
 | Santé batterie | SOH officiel (inline) et estimé, réseau/batterie/perdu |
 | Entretien | Révisions (km ou date) + Assurance (renouvellements, coût) |
 | Économies | Carburant, révisions (thermique 450 € − réel), taxe, net, PV |
-| Extra | Vampire drain, itinéraires, météo, CO₂, échéances, top&stop, Energy Dashboard |
+| Analyse de consommation | Consommation par température, saison, mois et zone, meilleur et pire trajet, heures de départ |
 | Automatisations | Interrupteurs + % et horaires des automatisations intégrées |
 | Réglages | Prix, batterie, reset, export |
 | Mobile | Vue compacte pour le téléphone |
@@ -873,9 +928,13 @@ Photo de la voiture : choisie depuis le modèle dans l'assistant ou personnelle,
 
 > Si votre voiture ne s'appelle pas « Uconnect », remplacez `sensor.uconnect_` par le bon préfixe.
 
+- Les noms de rues et de villes des trajets (géocodage inverse OpenStreetMap) suivent la langue de Home Assistant. La recherche est désactivée tant que vous ne l'activez pas dans Configurer, section « Avancé » → « Rue et pays dans les trajets et recharges » (si elle était déjà enregistrée comme active, elle le reste).
+
 Dans [`examples/automazioni_esempio.yaml`](examples/automazioni_esempio.yaml) vous trouvez deux automatisations facultatives (résumé du soir, mise à jour de la position) : l'intégration n'écrit jamais dans `automations.yaml`.
 
 ## 🛠️ Services
+
+> Avec **plusieurs voitures**, ajoutez `entry_id` à chaque appel (champ « Voiture » dans l'écran Actions) : sans lui, l'appel est refusé. `reset_counters`, `delete_charge`, `delete_trip`, `delete_maintenance`, `export_data`, `export_trips_csv`, `import_data`, `set_notify_texts`, `create_dashboard` et `set_auto_state` sont **réservés aux administrateurs**, comme les boutons Exporter CSV et Reset. Les dates sont au format `AAAA-MM-JJ`.
 
 ```yaml
 # Clôture immédiatement le trajet en cours
@@ -889,7 +948,7 @@ data: { scope: km }
 service: uconnect_ev_center.add_manual_charge
 data: { kwh: 24.8, costo: 11.90, tipo: Pubblica }
 
-# Exporte tous les trajets en CSV (config/uconnect_ev_center_export/)
+# Exporte trajets et recharges en deux CSV (config/uconnect_ev_center_export/)
 service: uconnect_ev_center.export_trips_csv
 
 # (Re)crée le tableau de bord latéral avec toutes les vues
@@ -914,13 +973,13 @@ data: { zones: [{ nome: Maison, prezzo: 0.25 }, { nome: "B&B", prezzo: 0.40, lat
 service: uconnect_ev_center.add_maintenance
 data: { data: "2026-08-20", km: 68718, costo: 85, tipo: "Révision" }
 service: uconnect_ev_center.renew_insurance
-data: { mesi: 12 }
+data: { mesi: 12 }   # à partir de l'échéance si elle est future, sinon d'aujourd'hui
 
 # Échéances et révision
 service: uconnect_ev_center.set_scadenza
-data: { nome: bollo, data: "2026-10-12" }
+data: { nome: bollo, data: "10-12" }   # MM-JJ = chaque année ; AAAA-MM-JJ = une seule échéance
 service: uconnect_ev_center.set_tagliando
-data: { mode: km, valeur: "71218" }
+data: { mode: km, valore: "71218" }
 ```
 
 ## ❓ FAQ
@@ -941,9 +1000,9 @@ voiture, chaque trajet enregistre la **zone de départ et d'arrivée** et les
 charge toutes les plateformes (capteurs, interrupteurs, select, time). Redémarrez et
 revérifiez.
 
-**Deux voitures ?** Oui : ajoutez une seconde instance de l'intégration avec un autre nom.
+**Deux voitures ?** Oui : ajoutez une seconde instance de l'intégration avec un autre nom. Indiquez ensuite `entry_id` dans les appels de services.
 
-**Où sont mes données ?** Dans `.storage/uconnect_ev_center.<entry_id>` — elles restent les vôtres, aucun envoi externe.
+**Où sont mes données ?** Dans `.storage/uconnect_ev_center.<entry_id>` — elles restent les vôtres. Le seul envoi externe de l'intégration est la recherche de rue et pays sur OpenStreetMap, si elle est activée.
 
 Vous avez une idée ? Ouvrez une issue !
 

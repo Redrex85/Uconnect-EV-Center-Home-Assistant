@@ -8,11 +8,11 @@ from homeassistant.components.time import TimeEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import UconnectMateCoordinator
+from .restore import OptionRestoreEntity
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -48,7 +48,7 @@ async def async_setup_entry(
     ])
 
 
-class MateTime(CoordinatorEntity[UconnectMateCoordinator], RestoreEntity, TimeEntity):
+class MateTime(CoordinatorEntity[UconnectMateCoordinator], OptionRestoreEntity, TimeEntity):
     _attr_has_entity_name = False
 
     def __init__(self, coordinator, key, label, initial: dt_time, icon) -> None:
@@ -59,10 +59,11 @@ class MateTime(CoordinatorEntity[UconnectMateCoordinator], RestoreEntity, TimeEn
         self._attr_name = label
         self._attr_icon = icon
         self._attr_native_value = initial
+        self._option_value = initial.strftime("%H:%M")
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
-        last = await self.async_get_last_state()
+        last = await self.async_get_restored_state()
         if last is not None and last.state not in ("unknown", "unavailable", None):
             try:
                 hh, mm = last.state.split(":")[0], last.state.split(":")[1]

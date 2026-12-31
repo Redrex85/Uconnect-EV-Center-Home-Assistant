@@ -65,11 +65,14 @@
               "balance_battery_sensor": "Home battery power sensor (W, optional)",
               "balance_invert_grid": "Invert grid sensor sign",
               "balance_include_battery": "Include battery discharge in the surplus",
-              "balance_watts_per_amp": "Watts per amp (230V single ≈ 690)",
+              "balance_watts_per_amp": "Watts per amp (230 single-phase, 690 three-phase)",
               "balance_battery_soc_sensor": "Home battery SoC sensor (%) — for priority",
               "battery_priority_min": "Min home battery SoC before giving surplus to the car (%)"
             }
           }
+        },
+        "data_description": {
+          "geocode_enabled": "Sends the start and end coordinates of trips and charges to nominatim.openstreetmap.org (OpenStreetMap), with a precision of about 11 m. Your home zone is never sent. Off by default."
         }
       },
       "settings": {
@@ -91,8 +94,9 @@
               "charging_entity": "Charging sensor/binary sensor",
               "plug_entity": "Plug status (optional)",
               "location_entity": "Car GPS tracker (optional)",
-              "install_odo": "Odometer at setup ? 0 = from car's first day (all km), 1 = from install day, ?100 = odometer km at that date",
-              "powertrain": "Type (BEV / PHEV)"
+              "install_odo": "Odometer at setup: 0 = from car's first day (all km), 1 = from install day, ≥100 = odometer km at that date",
+              "powertrain": "Type (BEV / PHEV)",
+              "model": "Car model — 1st choice: sets the picture"
             }
           },
           "commands": {
@@ -235,7 +239,7 @@
               "balance_battery_sensor": "Home battery power sensor (W, optional)",
               "balance_invert_grid": "Invert grid sensor sign",
               "balance_include_battery": "Include battery discharge in the surplus",
-              "balance_watts_per_amp": "Watts per amp (230V single ≈ 690)",
+              "balance_watts_per_amp": "Watts per amp (230 single-phase, 690 three-phase)",
               "balance_battery_soc_sensor": "Home battery SoC sensor (%) — for priority",
               "battery_priority_min": "Min home battery SoC before giving surplus to the car (%)"
             }
@@ -257,7 +261,27 @@
               "price_home_entity": "Home energy price sensor (optional)",
               "solar_zone": "Solar/BEB zone name (empty = none)",
               "pre_kwh": "kWh charged BEFORE using the integration (for savings)",
-              "pre_eur": "€ already spent on charging before the integration (takes priority over kWh)"
+              "pre_eur": "€ already spent on charging before the integration (takes priority over kWh)",
+              "zone_1": "Extra zone 1 (own tariff)",
+              "zone_2": "Extra zone 2 (own tariff)",
+              "zone_3": "Extra zone 3 (own tariff)",
+              "zone_4": "Extra zone 4 (own tariff)",
+              "zone_5": "Extra zone 5 (own tariff)",
+              "zone_6": "Extra zone 6 (own tariff)",
+              "zone_7": "Extra zone 7 (own tariff)",
+              "zone_8": "Extra zone 8 (own tariff)",
+              "price_1": "Zone 1 price (€/kWh)",
+              "price_2": "Zone 2 price (€/kWh)",
+              "price_3": "Zone 3 price (€/kWh)",
+              "price_4": "Zone 4 price (€/kWh)",
+              "price_5": "Zone 5 price (€/kWh)",
+              "price_6": "Zone 6 price (€/kWh)",
+              "price_7": "Zone 7 price (€/kWh)",
+              "price_8": "Zone 8 price (€/kWh)",
+              "price_forecast_entities": "Upcoming energy prices (one or more entities, optional)",
+              "price_f1": "Italian F1 band price (0 = do not use bands)",
+              "price_f2": "Italian F2 band price",
+              "price_f3": "Italian F3 band price (two-band tariff: same as F2)"
             }
           },
           "fuel": {
@@ -288,7 +312,7 @@
           "notify": {
             "name": "🔔 Notifications",
             "data": {
-              "notify_service": "Notify service (e.g. notify.michele)",
+              "notify_service": "Notify service (e.g. notify.mobile_app_phone)",
               "notify_days": "Deadline warning days",
               "notify_charge_start": "Charge start notification",
               "notify_charge_end": "Charge end notification",
@@ -298,7 +322,9 @@
               "low_soc_end": "Time window end",
               "low_soc_days": "Days of the week",
               "reserve_km": "Reserve km always ready (typical day minimum)",
-              "notify_ready_time": "Ready-to-leave notification time"
+              "notify_ready_time": "Ready-to-leave notification time",
+              "notify_summary_time": "Daily summary time",
+              "notify_scadenze_time": "Deadline notification time"
             }
           },
           "advanced": {
@@ -319,6 +345,9 @@
               "scadenza_assicurazione": "Insurance due date (YYYY-MM-DD)",
               "tagliando_mode": "Service: due by km or date",
               "tagliando_data": "Service date (if date mode)"
+            },
+            "data_description": {
+              "geocode_enabled": "Sends the start and end coordinates of trips and charges to nominatim.openstreetmap.org (OpenStreetMap), with a precision of about 11 m. Your home zone is never sent. Off by default."
             }
           }
         }
@@ -355,6 +384,9 @@
           }
         }
       }
+    },
+    "error": {
+      "home_reduce_over_meter": "High-load current too high: multiplied by the watts per amp it exceeds the meter power. On single-phase, check that “watts per amp” is 230."
     }
   },
   "options": {
@@ -378,7 +410,7 @@
               "charging_entity": "Charging sensor/binary sensor",
               "plug_entity": "Plug status (optional)",
               "location_entity": "Car GPS tracker (optional)",
-              "install_odo": "Odometer at setup ? 0 = from car's first day (all km), 1 = from install day, ?100 = odometer km at that date",
+              "install_odo": "Odometer at setup: 0 = from car's first day (all km), 1 = from install day, ≥100 = odometer km at that date",
               "powertrain": "Type (BEV / PHEV)"
             }
           },
@@ -522,7 +554,7 @@
               "balance_battery_sensor": "Home battery power sensor (W, optional)",
               "balance_invert_grid": "Invert grid sensor sign",
               "balance_include_battery": "Include battery discharge in the surplus",
-              "balance_watts_per_amp": "Watts per amp (230V single ≈ 690)",
+              "balance_watts_per_amp": "Watts per amp (230 single-phase, 690 three-phase)",
               "balance_battery_soc_sensor": "Home battery SoC sensor (%) — for priority",
               "battery_priority_min": "Min home battery SoC before giving surplus to the car (%)"
             }
@@ -544,7 +576,27 @@
               "price_home_entity": "Home energy price sensor (optional)",
               "solar_zone": "Solar/BEB zone name (empty = none)",
               "pre_kwh": "kWh charged BEFORE using the integration (for savings)",
-              "pre_eur": "€ already spent on charging before the integration (takes priority over kWh)"
+              "pre_eur": "€ already spent on charging before the integration (takes priority over kWh)",
+              "zone_1": "Extra zone 1 (own tariff)",
+              "zone_2": "Extra zone 2 (own tariff)",
+              "zone_3": "Extra zone 3 (own tariff)",
+              "zone_4": "Extra zone 4 (own tariff)",
+              "zone_5": "Extra zone 5 (own tariff)",
+              "zone_6": "Extra zone 6 (own tariff)",
+              "zone_7": "Extra zone 7 (own tariff)",
+              "zone_8": "Extra zone 8 (own tariff)",
+              "price_1": "Zone 1 price (€/kWh)",
+              "price_2": "Zone 2 price (€/kWh)",
+              "price_3": "Zone 3 price (€/kWh)",
+              "price_4": "Zone 4 price (€/kWh)",
+              "price_5": "Zone 5 price (€/kWh)",
+              "price_6": "Zone 6 price (€/kWh)",
+              "price_7": "Zone 7 price (€/kWh)",
+              "price_8": "Zone 8 price (€/kWh)",
+              "price_forecast_entities": "Upcoming energy prices (one or more entities, optional)",
+              "price_f1": "Italian F1 band price (0 = do not use bands)",
+              "price_f2": "Italian F2 band price",
+              "price_f3": "Italian F3 band price (two-band tariff: same as F2)"
             }
           },
           "fuel": {
@@ -575,7 +627,7 @@
           "notify": {
             "name": "🔔 Notifications",
             "data": {
-              "notify_service": "Notify service (e.g. notify.michele)",
+              "notify_service": "Notify service (e.g. notify.mobile_app_phone)",
               "notify_days": "Deadline warning days",
               "notify_charge_start": "Charge start notification",
               "notify_charge_end": "Charge end notification",
@@ -585,7 +637,9 @@
               "low_soc_end": "Time window end",
               "low_soc_days": "Days of the week",
               "reserve_km": "Reserve km always ready (typical day minimum)",
-              "notify_ready_time": "Ready-to-leave notification time"
+              "notify_ready_time": "Ready-to-leave notification time",
+              "notify_summary_time": "Daily summary time",
+              "notify_scadenze_time": "Deadline notification time"
             }
           },
           "advanced": {
@@ -606,10 +660,16 @@
               "scadenza_assicurazione": "Insurance due date (YYYY-MM-DD)",
               "tagliando_mode": "Service: due by km or date",
               "tagliando_data": "Service date (if date mode)"
+            },
+            "data_description": {
+              "geocode_enabled": "Sends the start and end coordinates of trips and charges to nominatim.openstreetmap.org (OpenStreetMap), with a precision of about 11 m. Your home zone is never sent. Off by default."
             }
           }
         }
       }
+    },
+    "error": {
+      "home_reduce_over_meter": "High-load current too high: multiplied by the watts per amp it exceeds the meter power. On single-phase, check that “watts per amp” is 230."
     }
   },
   "entity": {
@@ -622,13 +682,395 @@
       },
       "notify_ready": {
         "name": "Car ready notification"
+      },
+      "notify_start": {
+        "name": "Charging started notification"
+      },
+      "notify_end": {
+        "name": "Charging finished notification"
+      },
+      "low_soc": {
+        "name": "Low battery reminder"
+      },
+      "charge_sched": {
+        "name": "Scheduled charging"
+      },
+      "balance": {
+        "name": "Solar balancing"
+      },
+      "home_balance": {
+        "name": "Home balancing"
+      },
+      "battery_night_only": {
+        "name": "Battery only without sun"
+      },
+      "gse": {
+        "name": "GSE trial"
+      },
+      "notify_deadline": {
+        "name": "Deadline Reminder"
+      },
+      "tyre_alert": {
+        "name": "Tyre pressure warning"
+      }
+    },
+    "sensor": {
+      "eff_km_per_kwh": {
+        "name": "Km per kWh"
+      },
+      "eff_kwh_100km": {
+        "name": "kWh per 100 km"
+      },
+      "eff_kwh_100km_daily": {
+        "name": "kWh per 100 km (daily)"
+      },
+      "battery_kwh": {
+        "name": "Available battery kWh"
+      },
+      "cost_per_km": {
+        "name": "Cost per km"
+      },
+      "cost_per_100km": {
+        "name": "Cost per 100 km"
+      },
+      "tempo_ricarica": {
+        "name": "Estimated charging time"
+      },
+      "ora_completamento": {
+        "name": "Charging completion time"
+      },
+      "costo_corrente": {
+        "name": "Estimated current charge cost"
+      },
+      "tipo_ricarica": {
+        "name": "Current charge type"
+      },
+      "trip_attivo": {
+        "name": "Active trip"
+      },
+      "trip_km": {
+        "name": "Current trip km"
+      },
+      "trip_durata": {
+        "name": "Current trip duration"
+      },
+      "ultimo_trip": {
+        "name": "Last trip"
+      },
+      "trips_oggi": {
+        "name": "Trips completed today"
+      },
+      "km_oggi_trip": {
+        "name": "Km today (trips)"
+      },
+      "stat_viaggi": {
+        "name": "Trip statistics"
+      },
+      "viaggi_recenti": {
+        "name": "Recent trips"
+      },
+      "archivio_viaggi": {
+        "name": "Trip archive"
+      },
+      "storico_giornaliero": {
+        "name": "Daily history"
+      },
+      "lista_ricariche": {
+        "name": "Charges list"
+      },
+      "report_generale": {
+        "name": "General report"
+      },
+      "ultima_ricarica": {
+        "name": "Last charge"
+      },
+      "delta_ultima_carica": {
+        "name": "Last charge delta %"
+      },
+      "eff_ricarica": {
+        "name": "Charging efficiency"
+      },
+      "perdite_ricarica": {
+        "name": "Last charge losses"
+      },
+      "batteria_ultima": {
+        "name": "Battery energy of last charge"
+      },
+      "soh_stimato": {
+        "name": "Estimated SOH"
+      },
+      "kwh_per_1pct": {
+        "name": "kWh per 1% battery"
+      },
+      "tagliandi": {
+        "name": "Maintenance"
+      },
+      "drain_oggi": {
+        "name": "Battery lost while parked today"
+      },
+      "drain_mese": {
+        "name": "Battery lost while parked this month"
+      },
+      "consumo_zona": {
+        "name": "Consumption by zone"
+      },
+      "co2": {
+        "name": "CO2 saved"
+      },
+      "scadenze": {
+        "name": "Next deadline"
+      },
+      "viaggio_estremo": {
+        "name": "Best/worst trip of the month"
+      },
+      "energia_casa_tot": {
+        "name": "Energy charged at home (total)"
+      },
+      "programmazione": {
+        "name": "Schedules"
+      },
+      "percorrenza": {
+        "name": "Mileage overview"
+      },
+      "assicurazione": {
+        "name": "Insurance"
+      },
+      "fv_mese": {
+        "name": "Charged from solar this month"
+      },
+      "fv_totale": {
+        "name": "Energy charged from solar (total)"
+      },
+      "wb_potenza": {
+        "name": "Wallbox power"
+      },
+      "wb_tempo_sessione": {
+        "name": "Wallbox session time"
+      },
+      "kwh_totali": {
+        "name": "Total kWh consumed"
+      },
+      "perc_per_100km": {
+        "name": "Battery % per 100 km"
+      },
+      "km_daily": {
+        "name": "Daily km"
+      },
+      "km_weekly": {
+        "name": "Weekly km"
+      },
+      "km_monthly": {
+        "name": "Monthly km"
+      },
+      "km_yearly": {
+        "name": "Annual km"
+      },
+      "wb_energy_daily": {
+        "name": "Energy charged (day)"
+      },
+      "wb_energy_weekly": {
+        "name": "Energy charged (week)"
+      },
+      "wb_energy_monthly": {
+        "name": "Energy charged (month)"
+      },
+      "wb_energy_yearly": {
+        "name": "Energy charged (year)"
+      },
+      "wb_energy_total": {
+        "name": "Energy charged (total)"
+      },
+      "cost_daily": {
+        "name": "Charge cost (day)"
+      },
+      "cost_weekly": {
+        "name": "Charge cost (week)"
+      },
+      "cost_monthly": {
+        "name": "Charge cost (month)"
+      },
+      "cost_yearly": {
+        "name": "Charge cost (year)"
+      },
+      "cost_total": {
+        "name": "Charge cost (total)"
+      },
+      "pct_oggi_up": {
+        "name": "Battery % charged today"
+      },
+      "pct_oggi_down": {
+        "name": "Battery % discharged today"
+      },
+      "batt_energy_daily": {
+        "name": "Battery energy (day)"
+      },
+      "batt_energy_weekly": {
+        "name": "Battery energy (week)"
+      },
+      "batt_energy_monthly": {
+        "name": "Battery energy (month)"
+      },
+      "batt_energy_yearly": {
+        "name": "Battery energy (year)"
+      },
+      "ricariche_oggi": {
+        "name": "Charges today"
+      },
+      "ricariche_mese": {
+        "name": "Charges this month"
+      },
+      "smart_charge": {
+        "name": "Smart Charging",
+        "state": {
+          "spenta": "Off",
+          "impara": "Learning your schedule",
+          "soc_ignoto": "Battery not readable",
+          "basta": "Battery sufficient",
+          "programmata": "Scheduled",
+          "in_corso": "Charging",
+          "da_collegare": "Plug in needed",
+          "fuori_casa": "Away from home",
+          "saltata": "Skipped",
+          "subito": "Charging now"
+        }
+      }
+    },
+    "binary_sensor": {
+      "in_carica": {
+        "name": "Charging"
+      },
+      "wb_in_carica": {
+        "name": "Wallbox charging"
+      },
+      "problema_aggiornamento": {
+        "name": "Update problem"
+      }
+    },
+    "button": {
+      "btn_close_trip": {
+        "name": "Close trip now"
+      },
+      "btn_export": {
+        "name": "Export trips CSV"
+      },
+      "btn_reset_km": {
+        "name": "Reset km counters"
+      },
+      "btn_reset_energia": {
+        "name": "Reset energy counters"
+      },
+      "btn_reset_costi": {
+        "name": "Reset cost counters"
+      }
+    },
+    "device_tracker": {
+      "posizione": {
+        "name": "Position"
+      }
+    },
+    "number": {
+      "price_home": {
+        "name": "Home energy cost"
+      },
+      "price_public": {
+        "name": "Public charger cost"
+      },
+      "price_solar": {
+        "name": "Solar energy cost"
+      },
+      "fuel_price": {
+        "name": "Fuel price"
+      },
+      "capacity": {
+        "name": "Battery capacity"
+      },
+      "target": {
+        "name": "Charge target"
+      },
+      "soh_official": {
+        "name": "Official SOH"
+      },
+      "assic_costo": {
+        "name": "Insurance cost"
+      },
+      "low_soc": {
+        "name": "Low battery reminder level"
+      },
+      "charge_start_soc": {
+        "name": "Start charge below"
+      },
+      "charge_stop_soc": {
+        "name": "Stop charge above"
+      },
+      "balance_min_amps": {
+        "name": "Balancing minimum amps"
+      },
+      "balance_max_amps": {
+        "name": "Balancing maximum amps"
+      },
+      "battery_priority": {
+        "name": "Home battery priority"
+      },
+      "tyre_min_bar": {
+        "name": "Minimum tyre pressure"
+      },
+      "smart_min": {
+        "name": "Smart Charging Minimum"
+      }
+    },
+    "select": {
+      "filtro_tipo": {
+        "name": "Charge type filter"
+      },
+      "filtro_periodo": {
+        "name": "Charge period filter"
+      },
+      "filtro_mese": {
+        "name": "Charge month filter"
+      },
+      "filtro_anno": {
+        "name": "Charge year filter"
+      },
+      "smart_charge": {
+        "name": "Smart Charging Mode",
+        "state": {
+          "spenta": "Off",
+          "prova": "Trial",
+          "attiva": "Active"
+        }
+      }
+    },
+    "time": {
+      "low_soc_start": {
+        "name": "Reminder start"
+      },
+      "low_soc_end": {
+        "name": "Reminder end"
+      },
+      "charge_start_time": {
+        "name": "Charge start time"
+      },
+      "charge_stop_time": {
+        "name": "Charge stop time"
+      },
+      "notify_summary_time": {
+        "name": "Daily Summary Time"
+      },
+      "notify_scadenze_time": {
+        "name": "Deadline Reminder Time"
       }
     }
   },
   "services": {
     "close_trip": {
       "name": "Close trip now",
-      "description": "Force-close the ongoing trip."
+      "description": "Force-close the ongoing trip.",
+      "fields": {
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
+        }
+      }
     },
     "reset_counters": {
       "name": "Reset counters",
@@ -637,12 +1079,22 @@
         "scope": {
           "name": "Scope",
           "description": "km, energia, costi, viaggi, ricariche or all"
+        },
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
         }
       }
     },
     "export_trips_csv": {
-      "name": "Export trips CSV",
-      "description": "Writes trip CSVs to config/uconnect_ev_center_export."
+      "name": "Export trips and charges CSV",
+      "description": "Writes the trips and charges CSV files to the config/uconnect_ev_center_export folder.",
+      "fields": {
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
+        }
+      }
     },
     "add_manual_charge": {
       "name": "Add manual charge",
@@ -659,6 +1111,19 @@
         },
         "quando": {
           "name": "Date/time (ISO, optional)"
+        },
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
+        },
+        "descrizione": {
+          "name": "Description"
+        },
+        "durata_min": {
+          "name": "Duration (min)"
+        },
+        "km": {
+          "name": "km driven"
         }
       }
     },
@@ -668,6 +1133,10 @@
       "fields": {
         "trip_id": {
           "name": "Trip ID"
+        },
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
         }
       }
     },
@@ -689,6 +1158,10 @@
         },
         "note": {
           "name": "Notes"
+        },
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
         }
       }
     },
@@ -698,30 +1171,42 @@
       "fields": {
         "maintenance_id": {
           "name": "Record ID"
+        },
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
         }
       }
     },
     "renew_insurance": {
       "name": "Renew insurance",
-      "description": "Set the new insurance expiry (6/12 months from today or an exact date).",
+      "description": "Set the new insurance expiry (+6/12 months from the current expiry if it is in the future, otherwise from today; or an exact date).",
       "fields": {
         "mesi": {
           "name": "Months"
         },
         "data": {
           "name": "Date"
+        },
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
         }
       }
     },
     "set_scadenza": {
       "name": "Set deadline",
-      "description": "Manually set a deadline (assicurazione, bollo, revisione, tagliando_data).",
+      "description": "Manually sets a deadline (assicurazione, bollo, revisione, tagliando_data). Date YYYY-MM-DD; MM-DD for a yearly recurrence (not for tagliando_data); empty to delete.",
       "fields": {
         "nome": {
           "name": "Name"
         },
         "data": {
           "name": "Date"
+        },
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
         }
       }
     },
@@ -734,6 +1219,10 @@
         },
         "valore": {
           "name": "Value"
+        },
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
         }
       }
     },
@@ -744,13 +1233,22 @@
         "tipo": {
           "name": "Type",
           "description": "cs charge start, cc charge end, lb low battery, sum daily summary, dead dead battery, bal balancing, sol solar, gse_stop/gse_go GSE, auto_start scheduled charge."
+        },
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
         }
       }
     },
     "export_data": {
       "name": "Export all data",
       "description": "Writes trips, charges, history and counters to a single JSON.",
-      "fields": {}
+      "fields": {
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
+        }
+      }
     },
     "import_data": {
       "name": "Import all data",
@@ -761,6 +1259,10 @@
         },
         "data": {
           "name": "Dati"
+        },
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
         }
       }
     },
@@ -775,7 +1277,13 @@
     },
     "create_dashboard": {
       "name": "Create dashboard",
-      "description": "Create/update the sidebar dashboard with all bundled views."
+      "description": "Creates or updates the integration view of the sidebar dashboard; views you added are kept.",
+      "fields": {
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
+        }
+      }
     },
     "set_notify_texts": {
       "name": "Notification texts",
@@ -783,6 +1291,10 @@
       "fields": {
         "texts": {
           "name": "Texts"
+        },
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
         }
       }
     },
@@ -798,6 +1310,10 @@
         },
         "data": {
           "name": "Date"
+        },
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
         }
       }
     },
@@ -828,6 +1344,141 @@
         },
         "giorni": {
           "name": "Days"
+        },
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
+        }
+      }
+    },
+    "delete_charge": {
+      "name": "Delete charge",
+      "description": "Removes a charge from the history by ID.",
+      "fields": {
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
+        },
+        "charge_id": {
+          "name": "Charge ID"
+        }
+      }
+    },
+    "split_charge": {
+      "name": "Split charge",
+      "description": "Splits an automatically merged charge back into the real sessions.",
+      "fields": {
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
+        },
+        "charge_id": {
+          "name": "Charge ID"
+        }
+      }
+    },
+    "update_charge": {
+      "name": "Edit charge",
+      "description": "Updates kWh, cost, type, note or date of an existing charge.",
+      "fields": {
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
+        },
+        "charge_id": {
+          "name": "Charge ID"
+        },
+        "kwh": {
+          "name": "kWh charged"
+        },
+        "costo": {
+          "name": "Cost €"
+        },
+        "tipo": {
+          "name": "Type"
+        },
+        "descrizione": {
+          "name": "Description"
+        },
+        "quando": {
+          "name": "Date/time (ISO, optional)"
+        },
+        "durata_min": {
+          "name": "Duration (min)"
+        },
+        "km": {
+          "name": "km driven"
+        },
+        "soc_start": {
+          "name": "Battery at start %"
+        },
+        "soc_end": {
+          "name": "Battery at end %"
+        }
+      }
+    },
+    "set_charge_zones": {
+      "name": "Charge zones with tariff",
+      "description": "HA zones (other than home) with their own price, used to compute charge costs.",
+      "fields": {
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
+        },
+        "zones": {
+          "name": "Zones"
+        }
+      }
+    },
+    "refresh_car": {
+      "name": "Refresh car data",
+      "description": "Asks Home Assistant to reread the car entities from the Uconnect cloud now.",
+      "fields": {
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
+        }
+      }
+    },
+    "set_auto_state": {
+      "name": "Enable or disable an automation",
+      "description": "Turns an automation on or off and remembers the choice. Administrators only.",
+      "fields": {
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
+        },
+        "entity_id": {
+          "name": "Automation"
+        },
+        "state": {
+          "name": "State"
+        }
+      }
+    },
+    "set_low_soc_days": {
+      "name": "Low battery reminder days",
+      "description": "Sets the weekdays on which the low battery reminder is sent.",
+      "fields": {
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
+        },
+        "giorni": {
+          "name": "Days"
+        }
+      }
+    },
+    "smart_action": {
+      "name": "Override charging",
+      "description": "Charge now, skip tonight, charge to 100% just this once, or undo the choice. The same actions as the notification buttons.",
+      "fields": {
+        "entry_id": {
+          "name": "Car",
+          "description": "Target car. Required when more than one car is configured."
+        },
+        "azione": {
+          "name": "Action"
         }
       }
     }
@@ -838,6 +1489,14 @@
         "base": "Base — car only",
         "pro": "Pro — car + wallbox",
         "enterprise": "Enterprise — car + wallbox + solar"
+      }
+    },
+    "azione": {
+      "options": {
+        "ora": "Charge now",
+        "salta": "Skip tonight",
+        "pieno": "Charge to 100%",
+        "annulla": "Undo"
       }
     }
   }

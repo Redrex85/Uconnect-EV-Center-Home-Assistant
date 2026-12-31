@@ -7,7 +7,6 @@ from homeassistant.components.number import NumberEntity, NumberMode
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
@@ -16,9 +15,11 @@ from .const import (
     CONF_PRICE_PUBLIC,
     CONF_PRICE_SOLAR,
     CONF_TARGET_SOC,
+    DEFAULT_SMART_MIN,
     DOMAIN,
 )
-from .coordinator import UconnectMateCoordinator
+from .coordinator import UconnectMateCoordinator, _f
+from .restore import OptionRestoreEntity
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -34,34 +35,36 @@ async def async_setup_entry(
 
     defs = [
         ("price_home", f"{name} Costo Energia Casa",
-         float(base.get(CONF_PRICE_HOME, 0.25)), 0.0, 5.0, 0.001, "€/kWh", "mdi:home-lightning-bolt"),
+         _f(base.get(CONF_PRICE_HOME), 0.25), 0.0, 5.0, 0.001, "€/kWh", "mdi:home-lightning-bolt"),
         ("price_public", f"{name} Costo Colonnina",
-         float(base.get(CONF_PRICE_PUBLIC, 0.45)), 0.0, 5.0, 0.001, "€/kWh", "mdi:ev-station"),
+         _f(base.get(CONF_PRICE_PUBLIC), 0.45), 0.0, 5.0, 0.001, "€/kWh", "mdi:ev-station"),
         ("price_solar", f"{name} Costo Fotovoltaico",
-         float(base.get(CONF_PRICE_SOLAR, 0.0)), 0.0, 5.0, 0.001, "€/kWh", "mdi:solar-power"),
+         _f(base.get(CONF_PRICE_SOLAR), 0.0), 0.0, 5.0, 0.001, "€/kWh", "mdi:solar-power"),
         # FONTE UNICA del prezzo carburante: usata sia dal coordinator (risparmi) sia dal pannello
         ("fuel_price", f"{name} Prezzo Carburante",
-         float(base.get("fuel_price", 1.65)), 0.5, 5.0, 0.01, "€/l", "mdi:gas-station"),
+         _f(base.get("fuel_price"), 1.65), 0.5, 5.0, 0.01, "€/l", "mdi:gas-station"),
         ("capacity", f"{name} Capacita Batteria",
-         float(base.get(CONF_CAPACITY, 60.0)), 20.0, 150.0, 0.5, "kWh", "mdi:car-battery"),
+         _f(base.get(CONF_CAPACITY), 60.0), 20.0, 150.0, 0.5, "kWh", "mdi:car-battery"),
         ("target", f"{name} Obiettivo Ricarica",
-         float(base.get(CONF_TARGET_SOC, 80.0)), 50.0, 100.0, 1.0, "%", "mdi:battery-charging-100"),
+         _f(base.get(CONF_TARGET_SOC), 80.0), 50.0, 100.0, 1.0, "%", "mdi:battery-charging-100"),
         ("soh_official", f"{name} SOH Ufficiale",
          100.0, 50.0, 100.0, 0.1, "%", "mdi:heart-pulse"),
         ("assic_costo", f"{name} Costo Assicurazione",
-         float(base.get("assicurazione_costo", 400.0)), 0.0, 3000.0, 10.0, "€/anno", "mdi:shield-car"),
+         _f(base.get("assicurazione_costo"), 400.0), 0.0, 3000.0, 10.0, "€/anno", "mdi:shield-car"),
         ("low_soc", f"{name} Batteria Minima Promemoria",
-         float(base.get("low_soc_threshold", 25.0)), 5.0, 80.0, 1.0, "%", "mdi:battery-alert"),
+         _f(base.get("low_soc_threshold"), 25.0), 5.0, 80.0, 1.0, "%", "mdi:battery-alert"),
         ("charge_start_soc", f"{name} Carica Avvio Sotto",
-         float(base.get("charge_start_soc", 30.0)), 5.0, 80.0, 1.0, "%", "mdi:play-circle"),
+         _f(base.get("charge_start_soc"), 30.0), 5.0, 80.0, 1.0, "%", "mdi:play-circle"),
         ("charge_stop_soc", f"{name} Carica Ferma Sopra",
-         float(base.get("charge_stop_soc", 80.0)), 50.0, 100.0, 1.0, "%", "mdi:stop-circle"),
+         _f(base.get("charge_stop_soc"), 80.0), 50.0, 100.0, 1.0, "%", "mdi:stop-circle"),
+        ("smart_min", f"{name} Carica Minima Intelligente",
+         DEFAULT_SMART_MIN, 20.0, 100.0, 5.0, "%", "mdi:battery-50"),
         ("balance_min_amps", f"{name} Bilanciamento Ampere Minimi",
          6.0, 4.0, 32.0, 1.0, "A", "mdi:current-ac"),
         ("balance_max_amps", f"{name} Bilanciamento Ampere Massimi",
-         float(base.get("balance_max_amps", 16.0)), 6.0, 32.0, 1.0, "A", "mdi:current-ac"),
+         _f(base.get("balance_max_amps"), 16.0), 6.0, 32.0, 1.0, "A", "mdi:current-ac"),
         ("battery_priority", f"{name} Priorità Batteria Casa",
-         float(base.get("battery_priority_min", 80.0)), 0.0, 100.0, 5.0, "%", "mdi:home-battery"),
+         _f(base.get("battery_priority_min"), 80.0), 0.0, 100.0, 5.0, "%", "mdi:home-battery"),
     ]
     async_add_entities([
         MateNumber(coordinator, key, label, initial, vmin, vmax, step, unit, icon)
@@ -69,7 +72,7 @@ async def async_setup_entry(
     ])
 
 
-class MateNumber(CoordinatorEntity[UconnectMateCoordinator], RestoreEntity, NumberEntity):
+class MateNumber(CoordinatorEntity[UconnectMateCoordinator], OptionRestoreEntity, NumberEntity):
     _attr_has_entity_name = False
     _attr_mode = NumberMode.BOX
 
@@ -85,15 +88,13 @@ class MateNumber(CoordinatorEntity[UconnectMateCoordinator], RestoreEntity, Numb
         self._attr_native_max_value = vmax
         self._attr_native_step = step
         self._initial = initial
+        self._option_value = initial
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
-        last = await self.async_get_last_state()
+        last = await self.async_get_restored_state()
         if last is not None:
-            try:
-                self._attr_native_value = float(last.state)
-            except (TypeError, ValueError):
-                self._attr_native_value = self._initial
+            self._attr_native_value = _f(last.state, self._initial)
         else:
             self._attr_native_value = self._initial
         self.coordinator.register_setting("number", self._key, self.entity_id)
