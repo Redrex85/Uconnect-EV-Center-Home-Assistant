@@ -1,3 +1,8 @@
+## 1.1.1-beta - Fix dashboard automatica
+
+- **Corretta la creazione della dashboard laterale**: al secondo salvataggio (riavvio o reload dell'integrazione) andava in `KeyError: 'entry_id'` e l'integrazione proponeva il file YAML manuale. La card generata ora porta l'`entry_id` dell'integrazione, come previsto dal merge delle viste; l'aggiornamento della dashboard esistente funziona senza perdere le modifiche manuali.
+- Se avevi gi? seguito la procedura manuale incollando `uconnect-ev-center_avenger_dashboard.yaml`, puoi continuare a usare quella dashboard; dopo l'aggiornamento e il riavvio l'integrazione ricrea/aggiorna anche la sua dashboard laterale, che puoi usare in alternativa.
+
 ## 1.1.0-beta - Carica intelligente, ore economiche, notifiche con pulsanti
 
 Versione beta. Provata con test automatici (Home Assistant 2025.11, wallbox e prezzi simulati) e aprendo il pannello in un browser con un Home Assistant simulato: **non** su auto, wallbox, telefoni o servizi di prezzo veri

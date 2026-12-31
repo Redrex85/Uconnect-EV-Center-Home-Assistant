@@ -180,7 +180,8 @@ def car_image_url(entry: ConfigEntry) -> str:
 def _panel_view(name: str, image: str | None, overrides: dict[str, Any] | None = None,
                 version: str = "", opts_wb: bool = True,
                 opts_profile: str = "", opts_pt: str = DEFAULT_POWERTRAIN,
-                image_fallback: str | None = None) -> dict[str, Any]:
+                image_fallback: str | None = None,
+                entry_id: str = "") -> dict[str, Any]:
     """Vista unica tipo panel: una sola card custom full-width."""
     card: dict[str, Any] = {
         "type": "custom:uconnect-ev-center-panel",
@@ -188,6 +189,7 @@ def _panel_view(name: str, image: str | None, overrides: dict[str, Any] | None =
         "car": slugify(name),
         "image": f"{STATIC_URL}/images/custom.png",
         "version": version,
+        "entry_id": entry_id,
         # il pannello usa questi per nascondere le parti non attive (profilo base/pro)
         "wallbox": bool(opts_wb),
         "profile": opts_profile,
@@ -462,7 +464,8 @@ async def async_setup_dashboard(hass: HomeAssistant, entry: ConfigEntry, name: s
         lambda: (car_image_url(entry), custom_car_photo(hass)))
     views = [_panel_view(name, photo or model_img, overrides, version,
                          bool(opts.get(CONF_WALLBOX_ENABLED, True)),
-                         str(opts.get(CONF_PROFILE) or ""), _pt, model_img)]
+                         str(opts.get(CONF_PROFILE) or ""), _pt, model_img,
+                         entry.entry_id)]
 
     async def piano_b() -> None:
         path = await hass.async_add_executor_job(_export_yaml_fallback, hass, name, views)
