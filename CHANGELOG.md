@@ -1,3 +1,8 @@
+## 1.1.2-beta - Fix errore wallbox nel pannello
+
+- **Corretto `ReferenceError: stMap is not defined`** in `_drawWallbox`: un residuo del vecchio mapping stati wallbox (la cui tabella `stMap` non esiste pi? nel pannello rinnovato) restava nel codice e bloccava l'aggiornamento della vista Wallbox. Lo stato della wallbox ora passa solo dal nuovo helper `_wbParola`/`_wbLettura`.
+- Include la correzione della dashboard automatica di `1.1.1-beta` (`KeyError: 'entry_id'`).
+
 ## 1.1.1-beta - Fix dashboard automatica
 
 - **Corretta la creazione della dashboard laterale**: al secondo salvataggio (riavvio o reload dell'integrazione) andava in `KeyError: 'entry_id'` e l'integrazione proponeva il file YAML manuale. La card generata ora porta l'`entry_id` dell'integrazione, come previsto dal merge delle viste; l'aggiornamento della dashboard esistente funziona senza perdere le modifiche manuali.

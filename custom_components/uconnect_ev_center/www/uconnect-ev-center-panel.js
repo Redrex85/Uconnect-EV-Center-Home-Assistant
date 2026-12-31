@@ -20,7 +20,7 @@
  */
 
 /** Versione compilata: usata per l'auto-refresh quando l'integrazione viene aggiornata. */
-const REC_VER = "1.1.0-beta";
+const REC_VER = "1.1.2-beta";
 let _recVerChecked = false;
 /** timestamp del caricamento pagina: cache-busting della foto utente senza flicker */
 const _REC_PAGE_TS = Date.now();
@@ -6156,14 +6156,6 @@ class UconnectEvCenterPanel extends HTMLElement {
     }
 
     const stateEnt = S._st(S._ov("wallbox_state"), "sensor.wallbox_charger_state");
-    if (stateEnt) {
-      // stato grezzo ("charging", "free", "charger_free", ...): provo il match esatto poi parziale
-      const sk = S._slug(stateEnt.state);
-      const mk = stMap[sk] !== undefined ? sk : (Object.keys(stMap).find((k) => sk.includes(k)) || sk);
-      set("state", stMap[mk] || stateEnt.state);
-    } else {
-      set("state", "—");
-    }
 
     // potenza istantanea: il sensore può essere in W o in kW → normalizzo a kW
     const powerEnt = S._st(S._ov("wallbox_power"), S._sid("wallbox_potenza"), "sensor.wallbox_instant_power", S._car("sensor", "battery_charger_power"));
