@@ -1,3 +1,11 @@
+## 1.1.4-beta - Fix etichetta menu "Veicolo" e "Pronto per partire"
+
+- **Voce di menu "Veicolo" mostrava "Pronto per partire"**: chiave i18n `nav_p12` duplicata nel pannello (l'ultima vinceva nell'oggetto JS); la seconda occorrenza è ora `nav_p13`, corretta in tutte e 5 le lingue.
+- **Pagina "Pronto per partire" senza traduzione**: mancava la chiave `nav_p13` (entrambe le pagine usavano `nav_p12`), ora presente in IT/EN/FR/ES/DE.
+- **Chiavi i18n duplicate rimosse**: `lrn_st_pronto`/`lrn_st_in_apprendimento`/`lrn_st_da_caricare`/`lrn_st_disattivo` (versioni con emoji, sovrascrivevano quelle senza) e `h3_palette_colori_uconnect` in EN/FR/ES/DE.
+- **Tile "Pronto per partire" in Panoramica apriva la pagina sbagliata**: il pulsante puntava a `p12` (Veicolo) invece di `p13`, corretto.
+- **Stile riepilogo "Dati" nella pagina "Pronto per partire"**: selettore CSS ancora su `#p12` dopo il cambio di numero pagina, spostato su `#p13`.
+
 ## 1.1.3-beta - Fix calendario ricariche nel pannello
 
 - **Corretto `ReferenceError: rows is not defined`** in `_calRic` (calendario mensile delle ricariche): durante il porting erano rimaste fuori le righe che caricano l'elenco ricariche dal sensore `lista_ricariche`. Il calendario ora legge `items_all` con il solito fallback, come a monte.

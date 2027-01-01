@@ -20,7 +20,7 @@
  */
 
 /** Versione compilata: usata per l'auto-refresh quando l'integrazione viene aggiornata. */
-const REC_VER = "1.1.3-beta";
+const REC_VER = "1.1.4-beta";
 let _recVerChecked = false;
 /** timestamp del caricamento pagina: cache-busting della foto utente senza flicker */
 const _REC_PAGE_TS = Date.now();
@@ -33,7 +33,7 @@ const I18N = {
     nav_p11: "Wallbox", nav_p5: "Salute batteria", nav_p6: "Manutenzione", nav_p7: "Risparmi",
     nav_p8: "Extra", nav_p9: "Automazioni", nav_p10: "Impostazioni",
     nts_ready: "🚗 Auto pronta",
-          nav_p12: "Pronto per partire",
+          nav_p13: "Pronto per partire",
         h3_apprendimento: "Pronto per partire",
         lrn_status: "Stato",
         lrn_samples: "Campioni",
@@ -50,10 +50,6 @@ const I18N = {
         lrn_src_reserve: "riserva",
         lrn_src_away: "fuori casa",
         lrn_src_plus: "riserva + viaggio",
-        lrn_st_pronto: "✅ Pronto per domani",
-        lrn_st_in_apprendimento: "🎓 In apprendimento",
-        lrn_st_da_caricare: "⚠️ Carica consigliata",
-        lrn_st_disattivo: "⚪ Avviso disattivo",
         lrn_plug_true: "collegata",
         lrn_plug_false: "scollegata",
         lrn_plug_null: "sconosciuta",
@@ -207,7 +203,6 @@ const I18N = {
     opt_dec_dot: "Dot (1,234.56)",
     note_display_only: "Panel display only: sensors and history stay in km/€.",
 
-    h3_palette_colori_uconnect: "Palet (Uconnect kleuren)",
     lrn_st_pronto: "Ready for tomorrow",
     lrn_st_da_caricare: "Charge recommended",
     lrn_st_in_apprendimento: "Learning",
@@ -368,7 +363,7 @@ const I18N = {
     toast_no_lights: "Lights not mapped (Settings → Commands)",
     toast_kwh: "Enter the kWh",
     toast_no_stop: "⚠️ Charge stop not mapped (Settings → Wallbox)",
-          nav_p12: "Ready to leave",
+          nav_p13: "Ready to leave",
         h3_apprendimento: "Ready to leave",
         lrn_status: "Status",
         lrn_samples: "Samples",
@@ -385,10 +380,6 @@ const I18N = {
         lrn_src_reserve: "reserve",
         lrn_src_away: "away",
         lrn_src_plus: "reserve + trip",
-        lrn_st_pronto: "✅ Ready for tomorrow",
-        lrn_st_in_apprendimento: "🎓 Learning",
-        lrn_st_da_caricare: "⚠️ Charge recommended",
-        lrn_st_disattivo: "⚪ Alert disabled",
         lrn_plug_true: "plugged",
         lrn_plug_false: "unplugged",
         lrn_plug_null: "unknown",
@@ -537,7 +528,6 @@ const I18N = {
     h3_aspetto_lingua: "🎨 Apparence et langue",
     h3_unita_visualizzazione: "Unités et affichage",
 
-    h3_palette_colori_uconnect: "Palette (couleurs Uconnect)",
     lrn_st_pronto: "Prêt pour demain",
     lrn_st_da_caricare: "Charge recommandée",
     lrn_st_in_apprendimento: "Apprentissage",
@@ -706,7 +696,7 @@ const I18N = {
     toast_no_lights: "Feux non mappés (Réglages → Commandes)",
     toast_kwh: "Saisissez les kWh",
     toast_no_stop: "⚠️ Arrêt recharge non mappé (Réglages → Wallbox)",
-          nav_p12: "Prêt au départ",
+          nav_p13: "Prêt au départ",
         h3_apprendimento: "Prêt au départ",
         lrn_status: "Statut",
         lrn_samples: "Échantillons",
@@ -723,10 +713,6 @@ const I18N = {
         lrn_src_reserve: "réserve",
         lrn_src_away: "absent",
         lrn_src_plus: "réserve + trajet",
-        lrn_st_pronto: "✅ Prêt pour demain",
-        lrn_st_in_apprendimento: "🎓 Apprentissage",
-        lrn_st_da_caricare: "⚠️ Charge recommandée",
-        lrn_st_disattivo: "⚪ Alerte désactivée",
         lrn_plug_true: "branché",
         lrn_plug_false: "débranché",
         lrn_plug_null: "inconnu",
@@ -883,7 +869,6 @@ const I18N = {
     h3_aspetto_lingua: "🎨 Aspecto e idioma",
     h3_unita_visualizzazione: "Unidades y visualización",
 
-    h3_palette_colori_uconnect: "Paleta (colores Uconnect)",
     lrn_st_pronto: "Listo para mañana",
     lrn_st_da_caricare: "Carga recomendada",
     lrn_st_in_apprendimento: "Aprendiendo",
@@ -1052,7 +1037,7 @@ const I18N = {
     toast_no_lights: "Luces no mapeadas (Ajustes → Comandos)",
     toast_kwh: "Introduce los kWh",
     toast_no_stop: "⚠️ Parada de recarga no mapeada (Ajustes → Wallbox)",
-          nav_p12: "Listo para salir",
+          nav_p13: "Listo para salir",
         h3_apprendimento: "Listo para salir",
         lrn_status: "Estado",
         lrn_samples: "Muestras",
@@ -1069,10 +1054,6 @@ const I18N = {
         lrn_src_reserve: "reserva",
         lrn_src_away: "fuera",
         lrn_src_plus: "reserva + viaje",
-        lrn_st_pronto: "✅ Listo para mañana",
-        lrn_st_in_apprendimento: "🎓 Aprendiendo",
-        lrn_st_da_caricare: "⚠️ Carga recomendada",
-        lrn_st_disattivo: "⚪ Aviso desactivado",
         lrn_plug_true: "conectado",
         lrn_plug_false: "desconectado",
         lrn_plug_null: "desconocido",
@@ -1229,7 +1210,6 @@ const I18N = {
     h3_aspetto_lingua: "🎨 Darstellung & Sprache",
     h3_unita_visualizzazione: "Einheiten & Anzeige",
 
-    h3_palette_colori_uconnect: "Palette (Uconnect-Farben)",
     lrn_st_pronto: "Bereit für morgen",
     lrn_st_da_caricare: "Laden empfohlen",
     lrn_st_in_apprendimento: "Lernt",
@@ -1398,7 +1378,7 @@ const I18N = {
     toast_no_lights: "Lichter nicht zugeordnet (Einstellungen → Befehle)",
     toast_kwh: "kWh eingeben",
     toast_no_stop: "⚠️ Ladestopp nicht zugeordnet (Einstellungen → Wallbox)",
-          nav_p12: "Bereit zur Abfahrt",
+          nav_p13: "Bereit zur Abfahrt",
         h3_apprendimento: "Bereit zur Abfahrt",
         lrn_status: "Status",
         lrn_samples: "Proben",
@@ -1415,10 +1395,6 @@ const I18N = {
         lrn_src_reserve: "Reserve",
         lrn_src_away: "weg",
         lrn_src_plus: "Reserve + Fahrt",
-        lrn_st_pronto: "✅ Bereit für morgen",
-        lrn_st_in_apprendimento: "🎓 Lernt",
-        lrn_st_da_caricare: "⚠️ Laden empfohlen",
-        lrn_st_disattivo: "⚪ Warnung aus",
         lrn_plug_true: "angeschlossen",
         lrn_plug_false: "nicht angeschlossen",
         lrn_plug_null: "unbekannt",
@@ -10829,8 +10805,8 @@ dialog .azioni-riga{justify-content:flex-end;margin-top:20px}
 .p1-km .graf .colonna i{background:var(--d-viaggio)}
 .p1-km .graf .barre,.p1-km .graf .etichette{gap:2px}
 /* == ricarica == */
-#p4 .app a,#p4 details.apri>summary,#p9 details.apri>summary,#p11 details.apri>summary,#p12 details.apri>summary{color:var(--txt)}
-#p4 .btn.testo,#p9 .btn.testo,#p11 .btn.testo,#p12 .btn.testo{color:var(--txt)}
+#p4 .app a,#p4 details.apri>summary,#p9 details.apri>summary,#p11 details.apri>summary,#p13 details.apri>summary{color:var(--txt)}
+#p4 .btn.testo,#p9 .btn.testo,#p11 .btn.testo,#p13 .btn.testo{color:var(--txt)}
 .ric-eroe{min-width:0;padding:20px;border-radius:8px;background:var(--s1)}
 .ric-frase{max-width:44ch;font-size:20px;font-weight:500;line-height:1.3;text-wrap:balance}
 .ric-sotto{margin-top:4px;color:var(--muted);font-size:13px}
@@ -11582,10 +11558,10 @@ const PAGES = () => ({
   <div class="p1-due">
     <div class="p1-col">
       <section class="sez p1-pronto">
-        <h2>${_t("nav_p12", "Pronto per partire")}</h2>
+        <h2>${_t("nav_p13", "Pronto per partire")}</h2>
         <p class="p1-verdetto"><span class="sr">${_t("lrn_status", "Stato")}: </span><b data-l="tile">—</b></p>
         <p class="p1-sotto" data-c="p1-partenza"></p>
-        ${_p1Vai("p12", _t("u_pronto_apri"))}
+        ${_p1Vai("p13", _t("u_pronto_apri"))}
       </section>
       <section class="sez">
         <h2>${_t("h3_efficienza", "Efficienza")}</h2>
