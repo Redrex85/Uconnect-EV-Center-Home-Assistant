@@ -20,7 +20,7 @@
  */
 
 /** Versione compilata: usata per l'auto-refresh quando l'integrazione viene aggiornata. */
-const REC_VER = "1.1.2-beta";
+const REC_VER = "1.1.3-beta";
 let _recVerChecked = false;
 /** timestamp del caricamento pagina: cache-busting della foto utente senza flicker */
 const _REC_PAGE_TS = Date.now();
@@ -9944,6 +9944,9 @@ class UconnectEvCenterPanel extends HTMLElement {
   _calRic(root) {
     const box = root.querySelector('[data-c="cal-ric"]');
     if (!box) return;
+    const st = this._st(this._sid("lista_ricariche"));
+    const all = st && st.attributes && Array.isArray(st.attributes.items_all) ? st.attributes.items_all : null;
+    const rows = all && all.length ? all : this._list(this._sid("lista_ricariche"));
     const byDay = {};
     rows.forEach((r) => {
       const d = _giornoFine(r);

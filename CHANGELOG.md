@@ -1,3 +1,8 @@
+## 1.1.3-beta - Fix calendario ricariche nel pannello
+
+- **Corretto `ReferenceError: rows is not defined`** in `_calRic` (calendario mensile delle ricariche): durante il porting erano rimaste fuori le righe che caricano l'elenco ricariche dal sensore `lista_ricariche`. Il calendario ora legge `items_all` con il solito fallback, come a monte.
+- Verifica statica aggiuntiva su tutto il pannello: nessun altro identificatore usato ma non dichiarato (classe di errori dei residui di merge); la gemella BYD risulta pulita.
+
 ## 1.1.2-beta - Fix errore wallbox nel pannello
 
 - **Corretto `ReferenceError: stMap is not defined`** in `_drawWallbox`: un residuo del vecchio mapping stati wallbox (la cui tabella `stMap` non esiste pi? nel pannello rinnovato) restava nel codice e bloccava l'aggiornamento della vista Wallbox. Lo stato della wallbox ora passa solo dal nuovo helper `_wbParola`/`_wbLettura`.
