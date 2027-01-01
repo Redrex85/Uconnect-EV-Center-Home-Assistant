@@ -1,3 +1,10 @@
+## 1.1.6-beta - Fix scadenza tagliando: la data salvata conta davvero
+
+- **Tagliando: data e km non si escludevano**: se salvavi solo la data di scadenza, il pannello continuava a mostrare (e notificare) anche la scadenza a chilometraggio, ricavata dall'ultimo tagliando. Ora, con una data salvata e nessun km esplicito, conta solo la data.
+- **Se hai salvato sia km sia data**, quale dei due conta lo decide l'impostazione «Tagliando: scadenza per km o data» in Configura (prima l'impostazione non veniva letta nel calcolo).
+- **Nessun dato salvato**: resta la stima a km dall'ultimo intervento, come prima. Il cambio gomme non cambia (km e data restano entrambi).
+- Aggiunto test automatico sul calcolo delle scadenze (5 casi: sola data, soli km, entrambi per modalità, stima, gomme).
+
 ## 1.1.5-beta - Ripristinata la pagina Veicolo completa
 
 - **Pagina "Veicolo" senza comandi e schede**: durante il porting erano perse 26 righe — card "Termico" (PHEV), card "Diagnostica & service" (olio, carburante, km/giorni al tagliando, health report, ultimo intervento) e card "Comandi Uconnect" (10 pulsanti: precondiziona, HVAC, comfort, carica, avvia carica, deep refresh, posizione, luci, luci+clacson, porte). Ripristinate identiche alla 1.0.x.
