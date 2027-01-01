@@ -20,7 +20,7 @@
  */
 
 /** Versione compilata: usata per l'auto-refresh quando l'integrazione viene aggiornata. */
-const REC_VER = "1.1.4-beta";
+const REC_VER = "1.1.5-beta";
 let _recVerChecked = false;
 /** timestamp del caricamento pagina: cache-busting della foto utente senza flicker */
 const _REC_PAGE_TS = Date.now();
@@ -12270,6 +12270,32 @@ const PAGES = () => ({
       <div class="row"><span>${_t("lbl_t2c_l3", "Tempo L3")}</span><b><span data-uc="time_to_charge_l3_entity">—</span></b></div>
       <div class="row"><span>${_t("lbl_charge_sched", "Programmazioni di ricarica")}</span><b><span data-uc="charge_schedule_entity">—</span></b></div></div>
   </div>
+  <div class="grid g3" style="margin-top:16px">
+    ${_POWERTRAIN === "PHEV" ? `<div class="card"><h3>${_t("h3_veicolo_termico", "⛽ Termico")}</h3>
+      <div class="row"><span>${_t("lbl_fuel_amount", "Carburante")}</span><b><span data-uc="fuel_amount_entity">—</span></b></div>
+      <div class="row"><span>${_t("lbl_fuel_type", "Tipo carburante")}</span><b><span data-uc="fuel_type_entity">—</span></b></div>
+      <div class="row"><span>${_t("lbl_low_fuel", "Carburante basso")}</span><b><span data-uc="low_fuel_entity">—</span></b></div>
+      <div class="row"><span>${_t("lbl_range_gas", "Autonomia (termico)")}</span><b><span data-uc="range_gas_entity">—</span></b></div>
+      <div class="row"><span>${_t("lbl_range_total", "Autonomia totale")}</span><b><span data-uc="range_total_entity">—</span></b></div>
+      <div class="row"><span>${_t("lbl_oil", "Olio motore")}</span><b><span data-uc="oil_level_entity">—</span></b></div></div>` : ""}
+    <div class="card"><h3>${_t("h3_veicolo_diagnostica", "🛠️ Diagnostica &amp; service")}</h3>
+      <div class="row"><span>${_t("lbl_dist_service", "Km al tagliando")}</span><b><span data-uc="distance_to_service_entity">—</span></b></div>
+      <div class="row"><span>${_t("lbl_days_service", "Giorni al tagliando")}</span><b><span data-uc="days_to_service_entity">—</span></b></div>
+      <div class="row"><span>${_t("lbl_vhr", "Health report (data)")}</span><b><span data-uc="vhr_entity">—</span></b></div>
+      <div class="row"><span>${_t("lbl_maint_history", "Ultimo intervento")}</span><b><span data-uc="maintenance_history_entity">—</span></b></div></div>
+    <div class="card"><h3>${_t("h3_veicolo_comandi", "🎛️ Comandi Uconnect")}</h3>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
+        <div class="btn" data-uc-act="switch_precondition_entity" data-uc-dom="switch">🧊 ${_t("lbl_cmd_precond", "Precondiziona")}</div>
+        <div class="btn" data-uc-act="switch_hvac_entity" data-uc-dom="switch">❄️ ${_t("lbl_cmd_hvac", "HVAC")}</div>
+        <div class="btn" data-uc-act="switch_comfort_entity" data-uc-dom="switch">🌡️ ${_t("lbl_cmd_comfort", "Comfort")}</div>
+        <div class="btn" data-uc-act="switch_charging_entity" data-uc-dom="switch">⚡ ${_t("lbl_cmd_charge", "Carica")}</div>
+        <div class="btn" data-uc-act="button_charge_entity" data-uc-dom="button">🔌 ${_t("lbl_cmd_charge_now", "Avvia carica")}</div>
+        <div class="btn" data-uc-act="button_deep_refresh_entity" data-uc-dom="button">🔄 ${_t("lbl_cmd_deep_refresh", "Deep refresh")}</div>
+        <div class="btn" data-uc-act="button_refresh_location_entity" data-uc-dom="button">📍 ${_t("lbl_cmd_refresh_loc", "Aggiorna posizione")}</div>
+        <div class="btn" data-uc-act="button_lights_entity" data-uc-dom="button">💡 ${_t("lbl_cmd_lights", "Luci")}</div>
+        <div class="btn" data-uc-act="button_lights_horn_entity" data-uc-dom="button">📣 ${_t("lbl_cmd_lights_horn", "Luci + clacson")}</div>
+        <div class="btn" data-uc-act="lock_doors_entity" data-uc-dom="lock">🔒 ${_t("lbl_cmd_doors", "Porte (blocca/sblocca)")}</div>
+      </div></div>
   </div>`,
   p11: `<h1>Wallbox</h1>
   <div class="ric-eroe ric-wb" data-c="ric-wb">

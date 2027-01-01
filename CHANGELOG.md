@@ -1,3 +1,7 @@
+## 1.1.5-beta - Ripristinata la pagina Veicolo completa
+
+- **Pagina "Veicolo" senza comandi e schede**: durante il porting erano perse 26 righe — card "Termico" (PHEV), card "Diagnostica & service" (olio, carburante, km/giorni al tagliando, health report, ultimo intervento) e card "Comandi Uconnect" (10 pulsanti: precondiziona, HVAC, comfort, carica, avvia carica, deep refresh, posizione, luci, luci+clacson, porte). Ripristinate identiche alla 1.0.x.
+
 ## 1.1.4-beta - Fix etichetta menu "Veicolo" e "Pronto per partire"
 
 - **Voce di menu "Veicolo" mostrava "Pronto per partire"**: chiave i18n `nav_p12` duplicata nel pannello (l'ultima vinceva nell'oggetto JS); la seconda occorrenza è ora `nav_p13`, corretta in tutte e 5 le lingue.
